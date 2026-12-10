@@ -147,7 +147,7 @@ class CharacterAgent:
     ) -> str:
         """
         Create placeholder image.
-        In production, this will use Stable Diffusion or image API.
+        TODO: Replace with Stable Diffusion local generation.
         """
         
         # Create a simple colored placeholder
@@ -164,35 +164,44 @@ class CharacterAgent:
         img = Image.new('RGB', (width, height), color=(135, 206, 235))  # Sky blue
         draw = ImageDraw.Draw(img)
         
+        # Add colored rectangle for variety
+        colors = [(255, 182, 193), (173, 216, 230), (255, 218, 185), (221, 160, 221)]
+        color = colors[scene_idx % len(colors)]
+        draw.rectangle([(50, 50), (width-50, height-50)], fill=color)
+        
         # Add text
-        text = f"Scene {scene_idx + 1}\n\n{prompt[:100]}..."
+        text = f"Scene {scene_idx + 1}"
         
         # Try to use a font, fallback to default
         try:
-            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 40)
+            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 80)
+            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
         except:
-            font = ImageFont.load_default()
+            font_large = ImageFont.load_default()
+            font_small = ImageFont.load_default()
         
-        # Draw text in center
-        bbox = draw.textbbox((0, 0), text, font=font)
+        # Draw scene number
+        bbox = draw.textbbox((0, 0), text, font=font_large)
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
         
         x = (width - text_width) // 2
-        y = (height - text_height) // 2
+        y = height // 3
         
-        draw.text((x, y), text, fill=(255, 255, 255), font=font)
+        draw.text((x, y), text, fill=(50, 50, 50), font=font_large)
+        
+        # Draw prompt snippet
+        prompt_text = prompt[:60] + "..." if len(prompt) > 60 else prompt
+        bbox2 = draw.textbbox((0, 0), prompt_text, font=font_small)
+        text_width2 = bbox2[2] - bbox2[0]
+        x2 = (width - text_width2) // 2
+        y2 = y + text_height + 50
+        
+        draw.text((x2, y2), prompt_text, fill=(80, 80, 80), font=font_small)
         
         # Save
         image_path = str(self.images_dir / f'video_{video_id}_scene_{scene_idx}.png')
         img.save(image_path)
-        
-        # Note: In production, replace this with actual image generation
-        self.db.log_event(
-            'WARNING',
-            'character_agent',
-            'Using placeholder image - implement Stable Diffusion for production'
-        )
         
         return image_path
     
