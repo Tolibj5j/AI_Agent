@@ -108,7 +108,7 @@ video:
   music_volume: 0.15  # 15% when ducking under voice
   
   # Subtitles
-  subtitle_font: "Arial-Bold"
+  subtitle_font: "assets/fonts/NotoSans.ttf"
   subtitle_size: 42
   subtitle_color: "white"
   subtitle_outline: 2

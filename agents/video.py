@@ -10,6 +10,10 @@ import yaml
 
 from core import retry_with_backoff, RetryConfig
 
+# FFmpeg binary paths (use local binaries if available)
+FFMPEG_BIN = '/projects/sandbox/AI_Agent/ffmpeg' if os.path.exists('/projects/sandbox/AI_Agent/ffmpeg') else 'ffmpeg'
+FFPROBE_BIN = '/projects/sandbox/AI_Agent/ffprobe' if os.path.exists('/projects/sandbox/AI_Agent/ffprobe') else 'ffprobe'
+
 
 class VideoAgent:
     """
@@ -104,7 +108,7 @@ class VideoAgent:
         subtitle_text = narration.replace("'", "'\\''")  # Escape for shell
         
         cmd = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             # Input image (loop)
             '-loop', '1',
             '-i', image_path,
@@ -115,7 +119,7 @@ class VideoAgent:
                 f"scale={format_config['resolution'].replace('x', ':')}:force_original_aspect_ratio=increase,"
                 f"crop={format_config['resolution'].replace('x', ':')},"
                 f"zoompan=z='min(zoom+0.0015,{zoom_factor})':d={int(duration*30)}:s={format_config['resolution']},"
-                f"drawtext=text='{subtitle_text}':fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:"
+                f"drawtext=text='{subtitle_text}':fontfile={video_config['subtitle_font']}:"
                 f"fontsize={video_config['subtitle_size']}:fontcolor={video_config['subtitle_color']}:"
                 f"borderw={video_config['subtitle_outline']}:bordercolor=black:"
                 f"x=(w-text_w)/2:y=h-100"
@@ -163,7 +167,7 @@ class VideoAgent:
         output_path = str(self.video_dir / f'video_{video_id}_final.mp4')
         
         cmd = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-f', 'concat',
             '-safe', '0',
             '-i', concat_file,
@@ -184,7 +188,7 @@ class VideoAgent:
         output_path = str(self.video_dir / f'video_{video_id}.mp4')
         
         cmd = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', video_path,
             '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
             '-c:v', 'copy',
@@ -205,7 +209,7 @@ class VideoAgent:
         """Get duration of audio file"""
         
         cmd = [
-            'ffprobe',
+            FFPROBE_BIN,
             '-v', 'quiet',
             '-print_format', 'json',
             '-show_format',
