@@ -1,0 +1,11 @@
+[Unit]
+Description=YouTube AI Agent Timer
+Requires=agent.service
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+Unit=agent.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=YouTube AI Agent Orchestrator
+After=network.target
+
+[Service]
+Type=simple
+User=your_user
+WorkingDirectory=/path/to/youtube-agent
+Environment="PATH=/path/to/venv/bin"
+ExecStart=/path/to/venv/bin/python orchestrator.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/youtube-agent/orchestrator.log
+StandardError=append:/var/log/youtube-agent/orchestrator.error.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+# Environment
+.env
+*.env
+
+# Database
+db/*.db
+db/*.db-shm
+db/*.db-wal
+
+# Media files
+media/
+backups/
+
+# OAuth tokens
+*.pickle
+client_secrets.json
+youtube_token.pickle
+
+# Logs
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

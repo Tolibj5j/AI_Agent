@@ -1,0 +1,150 @@
+# Main Configuration File
+
+models:
+  # Text generation
+  text:
+    primary: "gemini-1.5-flash"
+    fallback: ["gemini-1.5-pro", "gemini-1.0-pro"]
+  
+  # Image generation
+  image:
+    primary: "imagen-3.0-generate-001"
+    fallback: []
+  
+  # Text-to-Speech
+  tts:
+    primary: "gemini-tts-v1"
+    voice: "en-US-Neural2-F"  # Consistent voice for channel
+    speed: 1.0
+    fallback: "google"
+
+# Content Parameters
+content:
+  short:
+    duration_min: 45
+    duration_max: 58
+    words_target: 130
+    words_min: 110
+    words_max: 150
+    scenes_min: 6
+    scenes_max: 8
+    aspect_ratio: "9:16"  # vertical
+    resolution: "1080x1920"
+  
+  long:
+    duration_min: 180
+    duration_max: 300
+    words_target: 625
+    words_min: 500
+    words_max: 750
+    scenes_min: 20
+    scenes_max: 30
+    aspect_ratio: "16:9"  # horizontal
+    resolution: "1920x1080"
+
+# Style Prompt (consistent across all images)
+style_prompt: |
+  High quality digital art, vibrant colors, child-friendly style, 
+  warm and inviting atmosphere, detailed but not scary, 
+  storybook illustration style, no text or letters in image,
+  professional children's book quality
+
+# Characters (will be populated during first run)
+characters: []
+
+# Topic Selection
+topic_selection:
+  explore_ratio: 0.2  # 20% new, 80% proven
+  min_score_threshold: 0.3
+  similarity_threshold: 0.75  # for deduplication
+  recency_window_days: 60
+
+# Banned terms and topics
+banned:
+  terms:
+    - violence
+    - weapon
+    - blood
+    - scary
+    - political
+    - religious
+    - brand names (specific)
+  
+  topics:
+    - real people
+    - copyrighted characters
+    - mature content
+    - news/politics
+    - religious doctrine
+
+# Quality Control Weights
+qc_weights:
+  duration_check: 15
+  format_check: 10
+  audio_quality: 15
+  text_safety: 20
+  age_appropriate: 20
+  copyright_check: 10
+  deduplication: 5
+  image_quality: 15
+  metadata: 5
+  grammar: 5
+
+# Video Assembly
+video:
+  codec: "libx264"
+  audio_codec: "aac"
+  pixel_format: "yuv420p"
+  fps: 30
+  crf: 23
+  preset: "medium"
+  
+  # Ken Burns effect
+  zoom_duration: 5.0
+  zoom_factor: 1.1
+  
+  # Audio
+  target_lufs: -14
+  music_volume: 0.15  # 15% when ducking under voice
+  
+  # Subtitles
+  subtitle_font: "Arial-Bold"
+  subtitle_size: 42
+  subtitle_color: "white"
+  subtitle_outline: 2
+  subtitle_position: "bottom"
+
+# API Retry Strategy
+retry:
+  max_attempts: 5
+  initial_delay: 1.0
+  max_delay: 60.0
+  exponential_base: 2
+  jitter: 0.1
+
+# Watchdog
+watchdog:
+  check_interval_minutes: 15
+  heartbeat_timeout_minutes: 30
+  zombie_state_hours: 2
+  min_buffer_warning_days: 2
+
+# Cleanup
+cleanup:
+  keep_published_days: 7
+  keep_failed_days: 3
+  backup_retention_days: 14
+
+# YouTube
+youtube:
+  category_id: "22"  # People & Blogs
+  default_language: "en"
+  default_tags:
+    - "kids stories"
+    - "moral stories"
+    - "bedtime stories"
+    - "AI generated"
+  
+  upload:
+    chunk_size: 262144  # 256KB
+    retry_count: 3

@@ -1,0 +1,54 @@
+{
+  "topics": [
+    {
+      "theme": "friendship",
+      "hook": "What happens when two unlikely friends meet?",
+      "keywords": ["friends", "kindness", "helping", "together"]
+    },
+    {
+      "theme": "honesty",
+      "hook": "A little lie becomes a big problem",
+      "keywords": ["truth", "trust", "honest", "lesson"]
+    },
+    {
+      "theme": "courage",
+      "hook": "Being brave when you're scared",
+      "keywords": ["brave", "fear", "hero", "confidence"]
+    },
+    {
+      "theme": "sharing",
+      "hook": "Learning that sharing brings joy",
+      "keywords": ["share", "generous", "giving", "caring"]
+    },
+    {
+      "theme": "patience",
+      "hook": "Good things come to those who wait",
+      "keywords": ["patient", "wait", "perseverance", "calm"]
+    },
+    {
+      "theme": "kindness",
+      "hook": "One small act of kindness changes everything",
+      "keywords": ["kind", "help", "compassion", "gentle"]
+    },
+    {
+      "theme": "teamwork",
+      "hook": "Together we can do amazing things",
+      "keywords": ["team", "cooperation", "together", "unity"]
+    },
+    {
+      "theme": "curiosity",
+      "hook": "Discovering the wonders of the world",
+      "keywords": ["explore", "learn", "discover", "wonder"]
+    },
+    {
+      "theme": "responsibility",
+      "hook": "Learning to take care of what matters",
+      "keywords": ["duty", "care", "responsible", "trust"]
+    },
+    {
+      "theme": "gratitude",
+      "hook": "Being thankful for what we have",
+      "keywords": ["grateful", "appreciate", "thankful", "blessing"]
+    }
+  ]
+}

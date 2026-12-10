@@ -1,0 +1,27 @@
+{
+  "banned_words": [
+    "kill", "death", "die", "weapon", "gun", "knife", "sword", "blood",
+    "violence", "attack", "fight", "war", "battle", "murder",
+    "scary", "horror", "nightmare", "monster", "ghost", "demon",
+    "political", "election", "president", "government", "vote",
+    "religious", "church", "mosque", "temple", "pray", "worship",
+    "drugs", "alcohol", "beer", "wine", "cigarette", "smoking"
+  ],
+  
+  "copyrighted_characters": [
+    "mickey mouse", "donald duck", "spider-man", "batman", "superman",
+    "elsa", "anna", "iron man", "hulk", "pikachu", "mario", "sonic",
+    "harry potter", "hermione", "ron weasley", "darth vader", "yoda",
+    "buzz lightyear", "woody", "nemo", "dory", "simba", "mufasa"
+  ],
+  
+  "brands": [
+    "coca-cola", "pepsi", "mcdonald's", "burger king", "apple", "samsung",
+    "nike", "adidas", "disney", "netflix", "youtube", "facebook", "google"
+  ],
+  
+  "real_people": [
+    "elon musk", "donald trump", "joe biden", "putin", "xi jinping",
+    "taylor swift", "beyonce", "ronaldo", "messi", "lebron james"
+  ]
+}
