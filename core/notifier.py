@@ -115,57 +115,57 @@ class TelegramNotifier:
     def daily_summary(self, videos_produced: int, buffer_count: dict, budget_status: dict):
         """Send daily summary"""
         text = f"""
-*Daily Summary - {datetime.utcnow().strftime('%Y-%m-%d')}*
+*Kunlik Hisobot - {datetime.utcnow().strftime('%Y-%m-%d')}*
 
-📹 Videos Produced: {videos_produced}
-📦 Buffer Status:
-  - Shorts: {buffer_count.get('short', 0)} days
-  - Long: {buffer_count.get('long', 0)} days
+📹 Videolar Ishlab Chiqarildi: {videos_produced}
+📦 Bufer Holati:
+  - Shorts: {buffer_count.get('short', 0)} kun
+  - Long: {buffer_count.get('long', 0)} kun
 
-💰 Budget:
-  - Daily: ${budget_status['daily']['used']:.2f} / ${budget_status['daily']['limit']:.2f} ({budget_status['daily']['percent']:.1f}%)
-  - Monthly: ${budget_status['monthly']['used']:.2f} / ${budget_status['monthly']['limit']:.2f} ({budget_status['monthly']['percent']:.1f}%)
+💰 Byudjet:
+  - Kunlik: ${budget_status['daily']['used']:.2f} / ${budget_status['daily']['limit']:.2f} ({budget_status['daily']['percent']:.1f}%)
+  - Oylik: ${budget_status['monthly']['used']:.2f} / ${budget_status['monthly']['limit']:.2f} ({budget_status['monthly']['percent']:.1f}%)
 """
         self.send(text, 'REPORT')
     
     def weekly_analytics(self, analytics_data: dict):
         """Send weekly analytics report"""
         text = f"""
-*Weekly Analytics Report*
+*Haftalik Analitika Hisoboti*
 
-📊 Top Performing Topics:
+📊 Eng Yaxshi Mavzular:
 {self._format_topics(analytics_data.get('top_topics', []))}
 
-📉 Low Performing Topics:
+📉 Past Natijaviy Mavzular:
 {self._format_topics(analytics_data.get('low_topics', []))}
 
-🎯 Format Comparison:
-  - Shorts avg views: {analytics_data.get('short_avg_views', 0):.0f}
-  - Long avg views: {analytics_data.get('long_avg_views', 0):.0f}
+🎯 Format Taqqoslash:
+  - Shorts o'rtacha ko'rishlar: {analytics_data.get('short_avg_views', 0):.0f}
+  - Long o'rtacha ko'rishlar: {analytics_data.get('long_avg_views', 0):.0f}
 
-👥 Subscriber Change: {analytics_data.get('sub_change', 0):+d}
+👥 Obunachilar O'zgarishi: {analytics_data.get('sub_change', 0):+d}
 """
         self.send(text, 'REPORT')
     
     def _format_topics(self, topics: list) -> str:
         """Format topic list for display"""
         if not topics:
-            return "  - None"
+            return "  - Yo'q"
         return "\n".join(f"  - {t['theme']}: {t['score']:.2f}" for t in topics[:5])
     
     def video_scheduled(self, video_id: int, title: str, scheduled_for: str):
         """Notify that a video has been scheduled"""
-        text = f"Video #{video_id} scheduled for {scheduled_for}\n\n*{title}*"
+        text = f"Video #{video_id} rejalashtirilib qo'yildi: {scheduled_for}\n\n*{title}*"
         self.send(text, 'SUCCESS')
     
     def video_failed(self, video_id: int, error: str):
         """Notify that a video has failed"""
-        text = f"Video #{video_id} failed:\n\n{error}"
+        text = f"Video #{video_id} xato bilan tugadi:\n\n{error}"
         self.send(text, 'WARNING', immediate=True)
     
     def buffer_low(self, format: str, days_remaining: int):
         """Warn that buffer is running low"""
-        text = f"⚠️ Buffer low for {format}: only {days_remaining} days remaining"
+        text = f"⚠️ Bufer past ({format}): faqat {days_remaining} kun qoldi"
         self.send(text, 'WARNING', immediate=True)
     
     def stop(self):

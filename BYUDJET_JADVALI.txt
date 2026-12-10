@@ -1,0 +1,176 @@
+╔═══════════════════════════════════════════════════════════════╗
+║           💰 OYLIK BYUDJET HISOB-KITOB                       ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📅 VIDEO JADVALI (Oylik)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   20 ta Short (45-58s)  +  8 ta Long (3-5 daq)  =  28 video/oy
+
+
+📊 VARIANT 1: 100% TEKINGA (TAVSIYA ETILADI!) ✅
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   🤖 Gemini Text API (Topic + Script)
+      ├─ Oylik limit: 45,000 so'rov
+      ├─ Bizga kerak: ~1,400 so'rov  
+      └─ Narx: $0.00 ✅ TEKINGA
+
+   🎙️ Google Cloud TTS (Ovoz)
+      ├─ Oylik limit: 300,000 belgi
+      ├─ Bizga kerak: ~56,000 belgi
+      └─ Narx: $0.00 ✅ TEKINGA
+
+   🎨 Local Stable Diffusion (Rasmlar)
+      ├─ Oylik kerak: ~380 rasm
+      ├─ Kompyuteringizda ishlaydi
+      └─ Narx: $0.00 ✅ TEKINGA
+
+   📺 YouTube Data API (Upload)
+      ├─ Kunlik limit: 10,000 kvota
+      ├─ Bizga kerak: ~1,600/kun
+      └─ Narx: $0.00 ✅ TEKINGA
+
+   🛠️ FFmpeg, SQLite, Python
+      └─ Narx: $0.00 ✅ TEKINGA
+
+   ╔═══════════════════════════════════════════╗
+   ║   OYLIK JAMI:         $0.00 / oy  🎉     ║
+   ║   YILLIK JAMI:        $0.00 / yil 💚     ║
+   ╚═══════════════════════════════════════════╝
+
+
+📊 VARIANT 2: STABILITY AI (TEZROQ) 💵
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   Same as above, LEKIN rasmlar uchun:
+
+   🎨 Stability AI (Professional rasmlar)
+      ├─ Oylik kerak: ~380 rasm
+      ├─ Narx: $0.03/rasm
+      └─ Jami: $11.40/oy
+
+   ╔═══════════════════════════════════════════╗
+   ║   OYLIK JAMI:         $11-15 / oy       ║
+   ║   YILLIK JAMI:        $132-180 / yil    ║
+   ╚═══════════════════════════════════════════╝
+
+
+📊 VARIANT 3: PROFESSIONAL (ENG YAXSHI SIFAT) 💎
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   🎨 DALL-E 3 (OpenAI)
+      └─ $30-40/oy
+
+   🎙️ ElevenLabs (Premium Voice)
+      └─ $22/oy
+
+   🤖 GPT-4 (better scripts)
+      └─ $20/oy
+
+   ╔═══════════════════════════════════════════╗
+   ║   OYLIK JAMI:         $70-85 / oy       ║
+   ║   YILLIK JAMI:        $840-1020 / yil   ║
+   ╚═══════════════════════════════════════════╝
+
+
+💻 HARDWARE TALABLARI (Tekinga variant uchun)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   MINIMAL (CPU only):
+   ├─ 4 core CPU
+   ├─ 8 GB RAM
+   ├─ 50 GB disk
+   └─ Tezlik: ~30 daqiqa/video ⏱️
+
+   OPTIMAL (GPU bilan):
+   ├─ 4-6 core CPU
+   ├─ 16 GB RAM
+   ├─ NVIDIA GPU (6GB VRAM)
+   ├─ 100 GB disk
+   └─ Tezlik: ~5-10 daqiqa/video ⚡
+
+   CLOUD VPS:
+   ├─ Hetzner: €5-10/oy
+   ├─ Google Cloud: $10-30/oy
+   └─ AWS: $20-50/oy
+
+
+📈 DAROMAD POTENTSIALI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   YouTube Monetization (after 1K subs, 4K hours):
+   ├─ 100,000 ko'rishlar/oy
+   ├─ CPM: $1-5 (Kids content)
+   └─ Daromad: $100-500/oy 💰
+
+   Potential:
+   └─ 6 oyda: Xarajatlarni qoplash ✅
+   └─ 1 yilda: $1,000-5,000 daromad 💸
+
+
+🎯 TAVSIYA VA STRATEGIYA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   1️⃣ BOSHLANG'ICH (0-3 oy):
+      └─ 100% TEKINGA variant
+      └─ Xarajat: $0/oy ✅
+
+   2️⃣ O'SISH (3-6 oy):
+      └─ Stability AI qo'shing (tezroq)
+      └─ Xarajat: $11/oy
+
+   3️⃣ MONETIZATION (6+ oy):
+      └─ YouTube daromad boshlanadi
+      └─ Premium xizmatlarga o'ting
+      └─ Xarajat: $70/oy
+      └─ Daromad: $200+/oy
+      └─ Foyda: $130+/oy 💰
+
+
+⚠️ MUHIM ESLATMALAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   ✅ Gemini Free Tier:
+      • 1,500 so'rov/kun limit
+      • Bizga kerak: ~50-100/kun
+      • Yetarli! ✅
+
+   ✅ Google TTS Free Tier:
+      • 300K belgi/oy (Standard WaveNet)
+      • Bizga kerak: 56K/oy
+      • Yetarli! ✅
+
+   ✅ YouTube API:
+      • 10,000 kvota/kun
+      • Bizga kerak: 1,600/kun
+      • Yetarli! ✅
+
+   ⚠️ Stable Diffusion:
+      • GPU bilan tezroq
+      • CPU'da ham ishlaydi
+      • 100% TEKINGA ✅
+
+
+💡 YAKUNIY XULOSA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   ╔══════════════════════════════════════════════════════════╗
+   ║                                                           ║
+   ║   SIZNING LOYIHANGIZ OYIGA:    $0 - $15                 ║
+   ║                                                           ║
+   ║   TAVSIYA:                     $0 (100% tekinga)        ║
+   ║                                                           ║
+   ║   ROI (Return on Investment):  6-12 oy                  ║
+   ║                                                           ║
+   ║   RISK:                        MINIMAL ✅                ║
+   ║                                                           ║
+   ╚══════════════════════════════════════════════════════════╝
+
+
+📞 KEYINGI QADAM:
+
+   Savol: Local kompyuterda yoki VPS'da ishlatmoqchisiz?
+   
+   • Local: $0/oy, lekin 24/7 ishlashi kerak
+   • VPS: $5-10/oy, lekin har doim aktiv
+
