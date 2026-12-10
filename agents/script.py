@@ -60,41 +60,31 @@ class ScriptAgent:
         Moral: {topic_data['moral']}
         Hook: {topic_data['hook']}
         
-        Requirements:
+        CRITICAL REQUIREMENTS:
         - Target duration: {fmt_config['duration_min']}-{fmt_config['duration_max']} seconds
-        - Word count: {fmt_config['words_min']}-{fmt_config['words_max']} words
-        - Scenes: {fmt_config['scenes_min']}-{fmt_config['scenes_max']}
+        - Word count: MUST BE BETWEEN {fmt_config['words_min']}-{fmt_config['words_max']} words (THIS IS MANDATORY!)
+        - Scenes: {fmt_config['scenes_min']}-{fmt_config['scenes_max']} scenes
         - Language: Simple English for children ages 5-10
-        - Strong opening using the hook
+        - Strong opening using the hook in first scene
         - Clear moral lesson at the end
-        - Each scene should have one clear visual
+        - Each scene should have one clear visual and 15-20 words of narration
         
-        Provide:
-        1. Title (catchy, max 100 chars)
-        2. Description (for YouTube, includes moral)
-        3. Tags (relevant keywords)
-        4. Scenes (array of objects with narration, image_prompt, duration_hint)
-        5. Thumbnail prompt (compelling image for thumbnail)
+        IMPORTANT: The total word count across ALL scenes MUST be {fmt_config['words_min']}-{fmt_config['words_max']} words.
+        Make sure each scene has enough narration (15-20 words per scene).
         
-        Image prompts should:
-        - Be descriptive and specific
-        - Mention "child-friendly, colorful, storybook style"
-        - NOT include text or letters
-        - Describe a single clear scene
-        
-        Respond in valid JSON format matching this structure:
+        Provide ONLY valid JSON without any markdown formatting or extra text:
         {{
-            "title": "...",
-            "description": "...",
-            "tags": ["tag1", "tag2", ...],
+            "title": "catchy title under 100 characters",
+            "description": "YouTube description with moral lesson",
+            "tags": ["tag1", "tag2", "tag3"],
             "scenes": [
                 {{
-                    "narration": "...",
-                    "image_prompt": "...",
-                    "duration_hint": 5.0
+                    "narration": "15-20 words of narration for this scene...",
+                    "image_prompt": "descriptive image prompt, child-friendly, colorful, storybook style, no text",
+                    "duration_hint": 7.0
                 }}
             ],
-            "thumbnail_prompt": "..."
+            "thumbnail_prompt": "compelling thumbnail image description"
         }}
         """
         
@@ -102,10 +92,16 @@ class ScriptAgent:
         
         # Parse and validate JSON
         text = response.text.strip()
+        
+        # Clean up the text
         if '```json' in text:
             text = text.split('```json')[1].split('```')[0].strip()
         elif '```' in text:
             text = text.split('```')[1].split('```')[0].strip()
+        
+        # Remove any control characters
+        import re
+        text = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', text)
         
         script = json.loads(text)
         

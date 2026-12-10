@@ -4,7 +4,12 @@ Voice Agent: Generates voice narration using TTS
 import os
 from pathlib import Path
 from typing import Dict
-from google.cloud import texttospeech
+
+try:
+    from google.cloud import texttospeech
+    TTS_AVAILABLE = True
+except ImportError:
+    TTS_AVAILABLE = False
 
 from core import retry_with_backoff, RetryConfig
 
@@ -26,12 +31,15 @@ class VoiceAgent:
         self.audio_dir.mkdir(parents=True, exist_ok=True)
         
         # Initialize TTS client (will use API key from environment)
-        try:
-            self.tts_client = texttospeech.TextToSpeechClient()
-            self.tts_available = True
-        except Exception as e:
-            self.db.log_event('WARNING', 'voice_agent', f'TTS client init failed: {e}')
-            self.tts_available = False
+        self.tts_available = False
+        if TTS_AVAILABLE:
+            try:
+                self.tts_client = texttospeech.TextToSpeechClient()
+                self.tts_available = True
+            except Exception as e:
+                self.db.log_event('WARNING', 'voice_agent', f'TTS client init failed: {e}')
+        else:
+            self.db.log_event('WARNING', 'voice_agent', 'TTS library not installed')
     
     @retry_with_backoff(RetryConfig(max_attempts=3))
     def generate_scene_audio(
