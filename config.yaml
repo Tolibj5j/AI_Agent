@@ -1,19 +1,19 @@
 # Main Configuration File
 
 models:
-  # Text generation
+  # Text generation  
   text:
-    primary: "gemini-1.5-flash"
-    fallback: ["gemini-1.5-pro", "gemini-1.0-pro"]
+    primary: "gemini-3.5-flash-lite"
+    fallback: ["gemini-flash-latest", "gemini-pro-latest"]
   
   # Image generation
   image:
-    primary: "imagen-3.0-generate-001"
+    primary: "gemini-2.5-flash"  # Can generate images too
     fallback: []
   
   # Text-to-Speech
   tts:
-    primary: "gemini-tts-v1"
+    primary: "gemini-2.5-flash-preview-tts"
     voice: "en-US-Neural2-F"  # Consistent voice for channel
     speed: 1.0
     fallback: "google"
