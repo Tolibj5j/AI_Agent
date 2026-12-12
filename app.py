@@ -197,7 +197,7 @@ def run_orchestrator():
         # Send test message BEFORE creating orchestrator
         print("📨 Sending test notification...")
         try:
-            notifier.send_info("🧪 Test: Orchestrator ishga tushmoqda...")
+            notifier.info("🧪 Test: Orchestrator ishga tushmoqda...")
             print("✅ Test notification sent")
         except Exception as e:
             print(f"❌ Notification failed: {e}")
@@ -213,7 +213,7 @@ def run_orchestrator():
             print("✅ MinimalOrchestrator created successfully")
             
             # Send startup notification
-            orchestrator_instance.notifier.send_info("🚀 MinimalOrchestrator ishga tushdi!")
+            orchestrator_instance.notifier.info("🚀 MinimalOrchestrator ishga tushdi!")
             
             # Try to upgrade to full orchestrator
             print("🔄 Attempting to upgrade to full Orchestrator...")
@@ -225,7 +225,7 @@ def run_orchestrator():
                 print("✅ Full Orchestrator created!")
                 
                 orchestrator_instance = orchestrator_full
-                orchestrator_instance.notifier.send_info("🚀 Full Orchestrator upgraded!")
+                orchestrator_instance.notifier.info("🚀 Full Orchestrator upgraded!")
                 
             except Exception as upgrade_error:
                 print(f"⚠️  Could not upgrade to full Orchestrator: {upgrade_error}")
@@ -233,7 +233,7 @@ def run_orchestrator():
                 traceback.print_exc()
                 
                 # Send notification but continue with minimal
-                orchestrator_instance.notifier.send_info(f"⚠️  Using MinimalOrchestrator (Full failed: {str(upgrade_error)[:100]})")
+                orchestrator_instance.notifier.info(f"⚠️  Using MinimalOrchestrator (Full failed: {str(upgrade_error)[:100]})")
                 
         except Exception as min_error:
             print(f"❌ MinimalOrchestrator failed: {min_error}")
@@ -242,13 +242,13 @@ def run_orchestrator():
             
             # Fallback to simple loop without orchestrator
             print("🔄 Falling back to simple heartbeat loop...")
-            notifier.send_critical(f"❌ All orchestrators failed: {min_error}")
+            notifier.critical(f"❌ All orchestrators failed: {min_error}")
             
             # Simple heartbeat loop
             while True:
                 try:
                     db.log_event('INFO', 'heartbeat', 'Simple loop running')
-                    notifier.send_info("💓 Heartbeat: System ishlayapti")
+                    notifier.info("💓 Heartbeat: System ishlayapti")
                     time.sleep(300)  # 5 minutes
                 except Exception as hb_error:
                     print(f"❌ Heartbeat error: {hb_error}")
@@ -257,7 +257,7 @@ def run_orchestrator():
         
         # Send real startup notification
         print("📨 Sending startup notification...")
-        orchestrator_instance.notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
+        orchestrator_instance.notifier.info("🚀 Orchestrator ishga tushdi! (Render.com)")
         print("✅ Startup notification sent")
         
         # Run forever with auto-restart
@@ -283,7 +283,7 @@ def run_orchestrator():
                 
                 # Notify about crash
                 try:
-                    orchestrator_instance.notifier.send_critical(f"❌ Orchestrator crash #{retry_count}: {loop_error}")
+                    orchestrator_instance.notifier.critical(f"❌ Orchestrator crash #{retry_count}: {loop_error}")
                 except:
                     pass
                 
@@ -310,7 +310,7 @@ def run_orchestrator():
             from core.db import Database
             db = Database('db/agent.db')
             notifier = TelegramNotifier(db)
-            notifier.send_critical(f"❌ Orchestrator crash: {e}")
+            notifier.critical(f"❌ Orchestrator crash: {e}")
         except Exception as e2:
             print(f"❌ Could not send error notification: {e2}")
 

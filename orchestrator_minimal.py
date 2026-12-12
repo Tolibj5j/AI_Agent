@@ -23,7 +23,7 @@ class MinimalOrchestrator:
         """Simple loop"""
         print(f"♻️  Starting minimal loop (interval={interval}s)")
         
-        self.notifier.send_info("🚀 Minimal Orchestrator boshandi!")
+        self.notifier.info("🚀 Minimal Orchestrator boshandi!")
         
         counter = 0
         while True:
@@ -36,7 +36,7 @@ class MinimalOrchestrator:
                 
                 # Send notification every 10 iterations
                 if counter % 10 == 0:
-                    self.notifier.send_info(f"💓 Minimal Orchestrator: {counter} iterations")
+                    self.notifier.info(f"💓 Minimal Orchestrator: {counter} iterations")
                 
                 time.sleep(interval)
                 
@@ -45,5 +45,5 @@ class MinimalOrchestrator:
                 break
             except Exception as e:
                 print(f"❌ Error in loop: {e}")
-                self.notifier.send_critical(f"❌ Loop error: {e}")
+                self.notifier.critical(f"❌ Loop error: {e}")
                 time.sleep(60)
