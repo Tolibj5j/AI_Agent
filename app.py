@@ -163,26 +163,23 @@ def run_orchestrator():
             config = yaml.safe_load(f)
         
         print("💾 Initializing database...")
-        # Initialize database (force create tables)
+        # Initialize database
         db = Database('db/agent.db')
         print("✅ Database initialized")
-        
-        print("🛡️ Initializing budget guard...")
-        budget_guard = BudgetGuard(db, config)
         
         print("📱 Initializing Telegram notifier...")
         notifier = TelegramNotifier(db)
         
         print("🤖 Creating orchestrator...")
-        orchestrator = Orchestrator(db, config, budget_guard, notifier)
+        orchestrator = Orchestrator('config.yaml')  # Only needs config path
         
         print("📨 Sending startup notification...")
         # Send startup notification
         notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
         
         print("♻️  Starting orchestrator loop...")
-        # Run forever
-        orchestrator.run()
+        # Run forever (every 30 seconds)
+        orchestrator.run_forever(interval=30)
     except Exception as e:
         print(f"❌ Orchestrator error: {e}")
         import traceback
@@ -202,14 +199,19 @@ if __name__ == '__main__':
     print("🚀 Starting YouTube AI Agent")
     print("=" * 50)
     
-    # Start orchestrator in background thread
+    # Start orchestrator in background thread (NOT daemon - should run independently)
     print("📌 Starting orchestrator thread...")
-    orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=True)
+    orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False)
     orchestrator_thread.start()
-    print(f"✅ Orchestrator thread started: {orchestrator_thread.is_alive()}")
     
-    # Give orchestrator a moment to initialize
-    time.sleep(2)
+    # Give orchestrator time to initialize
+    print("⏳ Waiting for orchestrator to initialize...")
+    time.sleep(5)
+    
+    if orchestrator_thread.is_alive():
+        print(f"✅ Orchestrator thread is ALIVE")
+    else:
+        print(f"❌ Orchestrator thread is DEAD")
     
     # Start Flask app with production settings
     port = int(os.environ.get('PORT', 10000))
@@ -218,6 +220,7 @@ if __name__ == '__main__':
     try:
         from waitress import serve
         print(f"🚀 Starting production server on port {port}")
+        print(f"🌐 Dashboard: http://0.0.0.0:{port}")
         serve(app, host='0.0.0.0', port=port, threads=4)
     except ImportError:
         # Fallback to Flask dev server if Waitress not available
