@@ -30,17 +30,8 @@ def index():
         from core.db import Database
         db = Database('db/agent.db')
         
-        # Initialize database if needed
-        try:
-            conn = db.connect()
-            # Test if tables exist
-            conn.execute('SELECT 1 FROM logs LIMIT 1')
-        except Exception as e:
-            # Database not initialized, create tables
-            print(f"⚠️  Database not initialized: {e}")
-            print("🔧 Initializing database...")
-            db.initialize()
-            conn = db.connect()
+        # Connect to database (init_db already called in __init__)
+        conn = db.connect()
         
         # Get orchestrator status
         orchestrator_status = "ishlayapti" if orchestrator_thread and orchestrator_thread.is_alive() else "to'xtatildi"
