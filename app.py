@@ -6,12 +6,11 @@ from flask import Flask, jsonify, render_template
 import threading
 import time
 import os
-from orchestrator import Orchestrator
 
 app = Flask(__name__)
 
-# Global orchestrator instance
-orchestrator = None
+# Global variables
+orchestrator_instance = None  # Renamed to avoid confusion
 orchestrator_thread = None
 
 @app.route('/health')
@@ -149,7 +148,7 @@ def status():
 
 def run_orchestrator():
     """Run orchestrator in background"""
-    global orchestrator
+    global orchestrator_instance
     print("🔧 Orchestrator thread started")
     
     # Check environment variables first
@@ -206,12 +205,33 @@ def run_orchestrator():
         # Now create orchestrator
         print("🤖 Creating orchestrator...")
         from orchestrator import Orchestrator
-        orchestrator = Orchestrator('config.yaml')
-        print("✅ Orchestrator created")
+        
+        try:
+            orchestrator_instance = Orchestrator('config.yaml')
+            print("✅ Orchestrator created successfully")
+        except Exception as orch_error:
+            print(f"❌ FAILED to create Orchestrator: {orch_error}")
+            import traceback
+            traceback.print_exc()
+            
+            # Fallback to simple loop without orchestrator
+            print("🔄 Falling back to simple heartbeat loop...")
+            notifier.send_critical(f"❌ Orchestrator yaratilmadi: {orch_error}")
+            
+            # Simple heartbeat loop
+            while True:
+                try:
+                    db.log_event('INFO', 'heartbeat', 'Simple loop running')
+                    notifier.send_info("💓 Heartbeat: System ishlayapti")
+                    time.sleep(300)  # 5 minutes
+                except Exception as hb_error:
+                    print(f"❌ Heartbeat error: {hb_error}")
+                    time.sleep(60)
+            return
         
         # Send real startup notification
         print("📨 Sending startup notification...")
-        orchestrator.notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
+        orchestrator_instance.notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
         print("✅ Startup notification sent")
         
         # Run forever with auto-restart
@@ -221,8 +241,10 @@ def run_orchestrator():
         
         while retry_count < max_retries:
             try:
-                orchestrator.run_forever(interval=30)
+                print(f"🔄 Calling run_forever (interval=30)...")
+                orchestrator_instance.run_forever(interval=30)
                 # If run_forever exits normally, break
+                print("ℹ️  run_forever() exited normally")
                 break
             except KeyboardInterrupt:
                 print("🛑 Keyboard interrupt, shutting down...")
@@ -235,7 +257,7 @@ def run_orchestrator():
                 
                 # Notify about crash
                 try:
-                    orchestrator.notifier.send_critical(f"❌ Orchestrator crash #{retry_count}: {loop_error}")
+                    orchestrator_instance.notifier.send_critical(f"❌ Orchestrator crash #{retry_count}: {loop_error}")
                 except:
                     pass
                 
