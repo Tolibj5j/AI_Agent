@@ -40,6 +40,9 @@ class Orchestrator:
         self.budget_guard = BudgetGuard(self.db, self.config)
         self.notifier = TelegramNotifier(self.db)
         
+        # EMERGENCY: Delete all failed videos on startup
+        self._cleanup_failed_videos()
+        
         # Initialize agents
         self.topic_agent = TopicAgent(self.db, self.config, self.budget_guard)
         self.script_agent = ScriptAgent(self.db, self.config, self.budget_guard)
@@ -47,6 +50,20 @@ class Orchestrator:
         # TODO: Initialize other agents (Character, Voice, Video, Quality, YouTube, Analytics)
         
         self.logger.info("Orchestrator initialized successfully")
+    
+    def _cleanup_failed_videos(self):
+        """Delete all failed/archived videos on startup"""
+        try:
+            conn = self.db.connect()
+            failed_count = conn.execute("SELECT COUNT(*) as count FROM videos WHERE status IN ('FAILED', 'ARCHIVED')").fetchone()['count']
+            
+            if failed_count > 0:
+                conn.execute("DELETE FROM videos WHERE status IN ('FAILED', 'ARCHIVED')")
+                conn.commit()
+                self.logger.info(f"Deleted {failed_count} failed videos on startup")
+                self.notifier.info(f"🗑️ Startup cleanup: {failed_count} ta failed video o'chirildi")
+        except Exception as e:
+            self.logger.error(f"Failed to cleanup videos: {e}")
     
     def run_once(self):
         """Run one cycle of video production"""
@@ -210,31 +227,26 @@ class Orchestrator:
         self.state_machine.transition(video_id, VideoStatus.SCRIPT_OK.value)
     
     def _create_new_videos_if_needed(self):
-        """Create new video entries to maintain buffer"""
+        """Always maintain at least 1 pending video"""
         
-        buffer_count = self.db.get_buffer_count()
-        target_days = int(os.getenv('BUFFER_TARGET_DAYS', 1))  # Default 1 day
+        conn = self.db.connect()
         
-        # Only create if buffer is completely empty
-        # Check shorts
-        shorts_buffer = buffer_count.get('short', 0)
-        if shorts_buffer == 0:  # Only if 0
-            self.logger.info("Creating new short video")
+        # Count pending videos (not failed, not published)
+        pending = conn.execute('''
+            SELECT COUNT(*) as count FROM videos
+            WHERE status NOT IN ('FAILED', 'ARCHIVED', 'PUBLISHED', 'ANALYZED')
+        ''').fetchone()['count']
+        
+        self.logger.info(f"Pending videos: {pending}")
+        
+        # If no pending videos, create one
+        if pending == 0:
+            self.logger.info("No pending videos - creating new short video")
             video_id = self.db.create_video('short')
             self.db.log_event('INFO', 'orchestrator', f"Created new short video {video_id}")
-            self.notifier.info(f"📹 Yangi short video yaratildi: #{video_id}")
-        elif shorts_buffer < target_days:
-            self.logger.info(f"Short buffer low ({shorts_buffer} days) but not creating more until FFmpeg works")
-        
-        # Check long videos
-        long_buffer = buffer_count.get('long', 0)
-        if long_buffer == 0:  # Only if 0
-            self.logger.info("Creating new long video")
-            video_id = self.db.create_video('long')
-            self.db.log_event('INFO', 'orchestrator', f"Created new long video {video_id}")
-            self.notifier.info(f"📹 Yangi long video yaratildi: #{video_id}")
-        elif long_buffer < target_days * 2 // 7:
-            self.logger.info(f"Long buffer low ({long_buffer} days) but not creating more until FFmpeg works")
+            self.notifier.success(f"🎬 Yangi short video yaratildi: #{video_id}")
+        else:
+            self.logger.info(f"Pending videos exist ({pending}), no need to create")
     
     def _check_buffer(self):
         """Check buffer status and send warnings if low"""
