@@ -10,33 +10,62 @@ import yaml
 
 from core import retry_with_backoff, RetryConfig
 
-# FFmpeg binary paths - Use local bin/ directory first
+# FFmpeg binary paths - Multiple fallback sources
 import os
 from pathlib import Path
 
-# Get project root directory
+# Priority 1: Local bin/ directory (from setup_ffmpeg.py)
 PROJECT_ROOT = Path(__file__).parent.parent
-
-# Check for local FFmpeg binary first (from install_ffmpeg.sh)
 LOCAL_FFMPEG = PROJECT_ROOT / "bin" / "ffmpeg"
 LOCAL_FFPROBE = PROJECT_ROOT / "bin" / "ffprobe"
 
+FFMPEG_BIN = None
+FFPROBE_BIN = None
+
+# Try local first
 if LOCAL_FFMPEG.exists() and LOCAL_FFPROBE.exists():
     FFMPEG_BIN = str(LOCAL_FFMPEG)
     FFPROBE_BIN = str(LOCAL_FFPROBE)
     print(f"✅ Using local FFmpeg: {FFMPEG_BIN}")
-else:
-    # Try imageio-ffmpeg
+
+# Priority 2: imageio-ffmpeg package
+if not FFMPEG_BIN:
     try:
         from imageio_ffmpeg import get_ffmpeg_exe
         FFMPEG_BIN = get_ffmpeg_exe()
         FFPROBE_BIN = FFMPEG_BIN.replace('ffmpeg', 'ffprobe')
         print(f"✅ Using imageio-ffmpeg: {FFMPEG_BIN}")
     except ImportError:
-        # Fallback to system PATH
-        FFMPEG_BIN = 'ffmpeg'
-        FFPROBE_BIN = 'ffprobe'
-        print("⚠️  Using system PATH FFmpeg (may not exist)")
+        print("⚠️  imageio-ffmpeg not available")
+    except Exception as e:
+        print(f"⚠️  imageio-ffmpeg error: {e}")
+
+# Priority 3: System PATH
+if not FFMPEG_BIN:
+    FFMPEG_BIN = 'ffmpeg'
+    FFPROBE_BIN = 'ffprobe'
+    print("⚠️  Using system PATH FFmpeg (may not exist)")
+
+# Verify FFmpeg is actually available
+def verify_ffmpeg():
+    """Check if FFmpeg is actually working"""
+    import subprocess
+    try:
+        result = subprocess.run(
+            [FFMPEG_BIN, '-version'],
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+        if result.returncode == 0:
+            version = result.stdout.split('\n')[0]
+            print(f"✅ FFmpeg verified: {version}")
+            return True
+    except Exception as e:
+        print(f"❌ FFmpeg verification failed: {e}")
+    return False
+
+FFMPEG_AVAILABLE = verify_ffmpeg()
 
 
 class VideoAgent:

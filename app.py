@@ -109,10 +109,28 @@ def index():
             if agent_name == active_agent:
                 status = f"🔄 Ishlayapti (Video #{current_video['id']})"
             elif agent_name == 'VideoAgent':
-                # Check if FFmpeg available
+                # Check if FFmpeg available - try multiple sources
                 from pathlib import Path
+                ffmpeg_found = False
+                ffmpeg_source = ""
+                
+                # Check local
                 if Path('bin/ffmpeg').exists():
-                    status = 'Tayyor (FFmpeg ✅)'
+                    ffmpeg_found = True
+                    ffmpeg_source = "local"
+                
+                # Check imageio-ffmpeg
+                if not ffmpeg_found:
+                    try:
+                        from imageio_ffmpeg import get_ffmpeg_exe
+                        get_ffmpeg_exe()
+                        ffmpeg_found = True
+                        ffmpeg_source = "imageio"
+                    except:
+                        pass
+                
+                if ffmpeg_found:
+                    status = f'Tayyor (FFmpeg ✅ {ffmpeg_source})'
                 else:
                     status = 'FFmpeg kerak ⚠️'
             elif agent_name == 'YouTubeAgent':
