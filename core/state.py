@@ -23,6 +23,7 @@ class VideoStatus(Enum):
     FAILED = "FAILED"
     REJECTED = "REJECTED"
     SKIPPED = "SKIPPED"
+    ARCHIVED = "ARCHIVED"  # Soft-deleted failed videos
 
 
 class StateMachine:
@@ -102,7 +103,7 @@ class StateMachine:
         return True
     
     def get_next_pending_video(self) -> Optional[int]:
-        """Get the next video that needs processing"""
+        """Get the next video that needs processing (excluding FAILED and ARCHIVED)"""
         
         # Priority order of statuses to process
         priority_statuses = [
@@ -117,11 +118,20 @@ class StateMachine:
             VideoStatus.UPLOADED.value,
         ]
         
+        conn = self.db.connect()
+        
         for status in priority_statuses:
-            videos = self.db.get_videos_by_status(status)
-            if videos:
-                # Return the oldest one
-                return min(videos, key=lambda v: v['created_at'])['id']
+            # Find oldest video with this status (excluding archived)
+            video = conn.execute('''
+                SELECT id, created_at FROM videos
+                WHERE status = ?
+                AND status NOT IN ('FAILED', 'ARCHIVED')
+                ORDER BY created_at ASC
+                LIMIT 1
+            ''', (status,)).fetchone()
+            
+            if video:
+                return video['id']
         
         return None
     

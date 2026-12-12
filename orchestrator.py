@@ -60,10 +60,24 @@ class Orchestrator:
             if zombie_count > 0:
                 self.notifier.warning(f"Reset {zombie_count} zombie videos")
             
+            # Archive old failed videos (older than 1 hour)
+            conn = self.db.connect()
+            archived = conn.execute('''
+                UPDATE videos 
+                SET status = 'ARCHIVED' 
+                WHERE status = 'FAILED' 
+                AND datetime(updated_at) < datetime('now', '-1 hour')
+            ''').rowcount
+            conn.commit()
+            
+            if archived > 0:
+                self.logger.info(f"Auto-archived {archived} old failed videos")
+                self.notifier.info(f"🗑️ {archived} ta eski failed video archive qilindi")
+            
             # Check buffer status
             self._check_buffer()
             
-            # Process pending videos
+            # Process pending videos (exclude FAILED and ARCHIVED)
             video_id = self.state_machine.get_next_pending_video()
             
             if video_id:
