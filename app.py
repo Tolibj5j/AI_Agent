@@ -289,14 +289,14 @@ def run_orchestrator():
         print("✅ Startup notification sent")
         
         # Run forever with auto-restart
-        print("♻️  Starting orchestrator loop (30s interval)...")
+        print("♻️  Starting orchestrator loop (5 min interval)...")
         retry_count = 0
         max_retries = 10
         
         while retry_count < max_retries:
             try:
-                print(f"🔄 Calling run_forever (interval=30)...")
-                orchestrator_instance.run_forever(interval=30)
+                print(f"🔄 Calling run_forever (interval=300)...")  # 5 minutes
+                orchestrator_instance.run_forever(interval=300)
                 # If run_forever exits normally, break
                 print("ℹ️  run_forever() exited normally")
                 break

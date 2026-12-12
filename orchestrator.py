@@ -199,23 +199,28 @@ class Orchestrator:
         """Create new video entries to maintain buffer"""
         
         buffer_count = self.db.get_buffer_count()
-        target_days = int(os.getenv('BUFFER_TARGET_DAYS', 3))
+        target_days = int(os.getenv('BUFFER_TARGET_DAYS', 1))  # Default 1 day
         
+        # Only create if buffer is completely empty
         # Check shorts
         shorts_buffer = buffer_count.get('short', 0)
-        if shorts_buffer < target_days * 5:  # 5 shorts per day
+        if shorts_buffer == 0:  # Only if 0
             self.logger.info("Creating new short video")
             video_id = self.db.create_video('short')
             self.db.log_event('INFO', 'orchestrator', f"Created new short video {video_id}")
             self.notifier.info(f"📹 Yangi short video yaratildi: #{video_id}")
+        elif shorts_buffer < target_days:
+            self.logger.info(f"Short buffer low ({shorts_buffer} days) but not creating more until FFmpeg works")
         
         # Check long videos
         long_buffer = buffer_count.get('long', 0)
-        if long_buffer < target_days * 2 // 7:  # 2 long per week
+        if long_buffer == 0:  # Only if 0
             self.logger.info("Creating new long video")
             video_id = self.db.create_video('long')
             self.db.log_event('INFO', 'orchestrator', f"Created new long video {video_id}")
             self.notifier.info(f"📹 Yangi long video yaratildi: #{video_id}")
+        elif long_buffer < target_days * 2 // 7:
+            self.logger.info(f"Long buffer low ({long_buffer} days) but not creating more until FFmpeg works")
     
     def _check_buffer(self):
         """Check buffer status and send warnings if low"""

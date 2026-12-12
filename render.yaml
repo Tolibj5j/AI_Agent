@@ -19,7 +19,7 @@ services:
       - key: PUBLISH_TIME_UTC
         value: "15:00"
       - key: BUFFER_TARGET_DAYS
-        value: "3"
+        value: "1"
       - key: MAX_DAILY_COST
         value: "5.0"
       - key: MAX_MONTHLY_COST

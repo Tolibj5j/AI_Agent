@@ -34,8 +34,8 @@ class MinimalOrchestrator:
                 print(f"⏱️  Loop {counter} at {timestamp}")
                 self.db.log_event('INFO', 'minimal_orch', f'Loop iteration {counter}')
                 
-                # Send notification every 10 iterations
-                if counter % 10 == 0:
+                # Send notification every 20 iterations (100 minutes if 5min interval)
+                if counter % 20 == 0:
                     self.notifier.info(f"💓 Minimal Orchestrator: {counter} iterations")
                 
                 time.sleep(interval)
