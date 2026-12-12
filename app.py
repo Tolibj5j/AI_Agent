@@ -151,6 +151,25 @@ def run_orchestrator():
     """Run orchestrator in background"""
     global orchestrator
     print("🔧 Orchestrator thread started")
+    
+    # Check environment variables first
+    print("🔐 Checking environment variables...")
+    import os
+    gemini_key = os.getenv('GEMINI_API_KEY')
+    telegram_token = os.getenv('TELEGRAM_BOT_TOKEN')
+    telegram_chat = os.getenv('TELEGRAM_CHAT_ID')
+    
+    print(f"  GEMINI_API_KEY: {'✅ Set' if gemini_key else '❌ Missing'}")
+    print(f"  TELEGRAM_BOT_TOKEN: {'✅ Set' if telegram_token else '❌ Missing'}")
+    print(f"  TELEGRAM_CHAT_ID: {'✅ Set' if telegram_chat else '❌ Missing'}")
+    
+    if not gemini_key:
+        print("❌ FATAL: GEMINI_API_KEY not set!")
+        return
+    
+    if not telegram_token or not telegram_chat:
+        print("⚠️  WARNING: Telegram not configured, notifications disabled")
+    
     try:
         # Test imports first
         print("📦 Testing imports...")
