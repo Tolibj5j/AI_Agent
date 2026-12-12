@@ -105,6 +105,15 @@ if __name__ == '__main__':
     orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=True)
     orchestrator_thread.start()
     
-    # Start Flask app
+    # Start Flask app with production settings
     port = int(os.environ.get('PORT', 10000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    
+    # Use Waitress WSGI server for production
+    try:
+        from waitress import serve
+        print(f"🚀 Starting production server on port {port}")
+        serve(app, host='0.0.0.0', port=port, threads=4)
+    except ImportError:
+        # Fallback to Flask dev server if Waitress not available
+        print("⚠️  Waitress not found, using Flask dev server")
+        app.run(host='0.0.0.0', port=port, debug=False, threaded=True)
