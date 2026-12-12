@@ -181,72 +181,59 @@ class Orchestrator:
             self.notifier.critical(f"❌ Video #{video_id} xato: {str(e)[:100]}")
     
     def _process_topic(self, video_id: int, format: str):
-        """Process topic selection - DUMMY MODE"""
+        """Process topic selection - REAL API"""
         
-        # DUMMY DATA - no API calls
-        dummy_topics = [
-            {"topic": "Friendship", "theme": "Helping Others", "title": "The Brave Little Mouse"},
-            {"topic": "Courage", "theme": "Facing Fears", "title": "Leo's Big Adventure"},
-            {"topic": "Kindness", "theme": "Being Nice", "title": "The Magic Smile"},
-            {"topic": "Honesty", "theme": "Telling Truth", "title": "The Honest Fox"},
-        ]
+        self.logger.info(f"🎯 Generating topic for video {video_id}...")
         
-        import random
-        topic_data = random.choice(dummy_topics)
-        
-        self.db.update_video(
-            video_id,
-            topic=topic_data['topic'],
-            theme=topic_data['theme'],
-            title=topic_data['title']
-        )
-        
-        self.state_machine.transition(video_id, VideoStatus.TOPIC_OK.value)
-        self.logger.info(f"DUMMY: Topic selected for video {video_id}")
+        try:
+            # Use real TopicAgent
+            topic_data = self.topic_agent.select_topic(format)
+            
+            self.db.update_video(
+                video_id,
+                topic=topic_data['topic'],
+                theme=topic_data['theme'],
+                title=topic_data['title']
+            )
+            
+            self.state_machine.transition(video_id, VideoStatus.TOPIC_OK.value)
+            self.logger.info(f"✅ Topic selected: {topic_data['title']}")
+            
+        except Exception as e:
+            self.logger.error(f"Topic generation failed: {e}")
+            raise
     
     def _process_script(self, video_id: int):
-        """Process script generation - DUMMY MODE"""
+        """Process script generation - REAL API"""
         
         video = self.db.get_video(video_id)
         
-        # DUMMY SCRIPT DATA
-        dummy_script = {
-            'title': video.get('title', 'Test Video'),
-            'description': 'A beautiful story for kids about friendship and adventure.',
-            'tags': ['kids', 'story', 'animation', 'educational'],
-            'scenes': [
-                {
-                    'idx': 0,
-                    'narration': 'Once upon a time, there was a brave little character.',
-                    'image_prompt': 'cute cartoon character in a forest',
-                    'duration': 5
-                },
-                {
-                    'idx': 1,
-                    'narration': 'They went on an amazing adventure.',
-                    'image_prompt': 'adventure scene with mountains',
-                    'duration': 5
-                },
-                {
-                    'idx': 2,
-                    'narration': 'And they lived happily ever after.',
-                    'image_prompt': 'happy ending scene',
-                    'duration': 5
-                }
-            ]
-        }
+        self.logger.info(f"📝 Generating script for video {video_id}...")
         
-        import yaml
-        self.db.update_video(
-            video_id,
-            title=dummy_script['title'],
-            description=dummy_script['description'],
-            tags=','.join(dummy_script['tags']),
-            script_json=yaml.dump(dummy_script)
-        )
-        
-        self.state_machine.transition(video_id, VideoStatus.SCRIPT_OK.value)
-        self.logger.info(f"DUMMY: Script generated for video {video_id}")
+        try:
+            # Use real ScriptAgent
+            script_data = self.script_agent.generate_script(
+                topic=video['topic'],
+                theme=video['theme'],
+                title=video['title'],
+                format=video['format']
+            )
+            
+            import yaml
+            self.db.update_video(
+                video_id,
+                title=script_data['title'],
+                description=script_data['description'],
+                tags=','.join(script_data['tags']),
+                script_json=yaml.dump(script_data)
+            )
+            
+            self.state_machine.transition(video_id, VideoStatus.SCRIPT_OK.value)
+            self.logger.info(f"✅ Script generated: {len(script_data['scenes'])} scenes")
+            
+        except Exception as e:
+            self.logger.error(f"Script generation failed: {e}")
+            raise
     
     def _create_new_videos_if_needed(self):
         """Always maintain at least 1 pending video"""
