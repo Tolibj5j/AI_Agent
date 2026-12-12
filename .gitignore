@@ -11,6 +11,10 @@ db/*.db-wal
 media/
 backups/
 
+# FFmpeg binaries (downloaded during build)
+bin/ffmpeg
+bin/ffprobe
+
 # OAuth tokens
 *.pickle
 client_secrets.json

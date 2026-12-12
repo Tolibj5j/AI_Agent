@@ -10,15 +10,33 @@ import yaml
 
 from core import retry_with_backoff, RetryConfig
 
-# FFmpeg binary paths - Auto-detect from imageio-ffmpeg
-try:
-    from imageio_ffmpeg import get_ffmpeg_exe
-    FFMPEG_BIN = get_ffmpeg_exe()  # Automatically finds FFmpeg binary
-    FFPROBE_BIN = FFMPEG_BIN.replace('ffmpeg', 'ffprobe')
-except ImportError:
-    # Fallback to local binaries or system PATH
-    FFMPEG_BIN = '/projects/sandbox/AI_Agent/ffmpeg' if os.path.exists('/projects/sandbox/AI_Agent/ffmpeg') else 'ffmpeg'
-    FFPROBE_BIN = '/projects/sandbox/AI_Agent/ffprobe' if os.path.exists('/projects/sandbox/AI_Agent/ffprobe') else 'ffprobe'
+# FFmpeg binary paths - Use local bin/ directory first
+import os
+from pathlib import Path
+
+# Get project root directory
+PROJECT_ROOT = Path(__file__).parent.parent
+
+# Check for local FFmpeg binary first (from install_ffmpeg.sh)
+LOCAL_FFMPEG = PROJECT_ROOT / "bin" / "ffmpeg"
+LOCAL_FFPROBE = PROJECT_ROOT / "bin" / "ffprobe"
+
+if LOCAL_FFMPEG.exists() and LOCAL_FFPROBE.exists():
+    FFMPEG_BIN = str(LOCAL_FFMPEG)
+    FFPROBE_BIN = str(LOCAL_FFPROBE)
+    print(f"✅ Using local FFmpeg: {FFMPEG_BIN}")
+else:
+    # Try imageio-ffmpeg
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+        FFMPEG_BIN = get_ffmpeg_exe()
+        FFPROBE_BIN = FFMPEG_BIN.replace('ffmpeg', 'ffprobe')
+        print(f"✅ Using imageio-ffmpeg: {FFMPEG_BIN}")
+    except ImportError:
+        # Fallback to system PATH
+        FFMPEG_BIN = 'ffmpeg'
+        FFPROBE_BIN = 'ffprobe'
+        print("⚠️  Using system PATH FFmpeg (may not exist)")
 
 
 class VideoAgent:
