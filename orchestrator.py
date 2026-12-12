@@ -325,7 +325,18 @@ class Orchestrator:
         
         while True:
             try:
-                self.run_once()
+                # Check for force run flag
+                force_run = self.db.get_state('force_run')
+                if force_run == 'true':
+                    self.logger.info("⚡ FORCE RUN triggered!")
+                    self.notifier.info("⚡ Orchestrator MAJBURAN ishga tushirildi!")
+                    self.db.set_state('force_run', 'false')
+                    # Run immediately
+                    self.run_once()
+                else:
+                    # Normal run
+                    self.run_once()
+                
                 time.sleep(interval)
             
             except KeyboardInterrupt:

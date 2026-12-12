@@ -208,6 +208,43 @@
             margin-top: 20px;
         }
         
+        .manual-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+        }
+        
         .agent-list {
             display: flex;
             flex-direction: column;
@@ -347,6 +384,15 @@
         <div class="refresh-notice">
             ⚡ Sahifa har 30 soniyada avtomatik yangilanadi
         </div>
+        
+        <div class="manual-controls">
+            <button class="btn btn-primary" onclick="createVideo()">
+                🎬 Yangi Video Yaratish
+            </button>
+            <button class="btn btn-success" onclick="triggerNow()">
+                ⚡ Hozir Ishga Tushirish
+            </button>
+        </div>
     </div>
     
     <script>
@@ -354,6 +400,40 @@
         setTimeout(() => {
             location.reload();
         }, 30000);
+        
+        // Create new video
+        function createVideo() {
+            if (confirm('Yangi short video yaratilsinmi?')) {
+                fetch('/create-video?format=short', {method: 'POST'})
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('✅ Video #' + data.video_id + ' yaratildi!\n\nOrchestrator 5 daqiqadan keyin ishlay boshlaydi.\nTelegram xabarni tekshiring.');
+                            setTimeout(() => location.reload(), 2000);
+                        } else {
+                            alert('❌ Xato: ' + (data.error || 'Unknown'));
+                        }
+                    })
+                    .catch(err => alert('❌ Network error: ' + err));
+            }
+        }
+        
+        // Force orchestrator to run now
+        function triggerNow() {
+            if (confirm('Orchestrator ni HOZIR ishga tushirasizmi?\n(Kutilayotgan video bormi tekshiradi)')) {
+                fetch('/trigger-now', {method: 'POST'})
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('⚡ Orchestrator majburan ishga tushirildi!\n\nTelegram xabarni tekshiring.');
+                            setTimeout(() => location.reload(), 2000);
+                        } else {
+                            alert('❌ Xato: ' + (data.error || 'Unknown'));
+                        }
+                    })
+                    .catch(err => alert('❌ Network error: ' + err));
+            }
+        }
     </script>
 </body>
 </html>

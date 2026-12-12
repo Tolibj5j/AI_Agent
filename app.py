@@ -192,6 +192,65 @@ def status():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/create-video', methods=['POST', 'GET'])
+def create_video():
+    """MANUAL TRIGGER - Create a new video NOW"""
+    try:
+        from core.db import Database
+        from core.notifier import TelegramNotifier
+        
+        db = Database('db/agent.db')
+        notifier = TelegramNotifier(db)
+        
+        # Get format from query param or default to 'short'
+        from flask import request
+        format_type = request.args.get('format', 'short')
+        
+        if format_type not in ['short', 'long']:
+            return jsonify({'error': 'Invalid format. Use: short or long'}), 400
+        
+        # Create video
+        video_id = db.create_video(format_type)
+        
+        # Notify
+        notifier.success(f"🎬 MANUAL: Yangi {format_type} video yaratildi: #{video_id}")
+        
+        return jsonify({
+            'success': True,
+            'video_id': video_id,
+            'format': format_type,
+            'status': 'PLANNED',
+            'message': f'Video #{video_id} yaratildi! Orchestrator keyingi check da (5 min) ishlay boshlaydi.',
+            'next_check': '5 daqiqadan keyin'
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/trigger-now', methods=['POST', 'GET'])
+def trigger_now():
+    """FORCE orchestrator to run NOW (not waiting 5 min)"""
+    try:
+        from core.db import Database
+        from core.notifier import TelegramNotifier
+        
+        db = Database('db/agent.db')
+        notifier = TelegramNotifier(db)
+        
+        # Set a flag for orchestrator to check immediately
+        db.set_state('force_run', 'true')
+        
+        notifier.info("⚡ MANUAL TRIGGER: Orchestrator majburan ishga tushirildi!")
+        
+        return jsonify({
+            'success': True,
+            'message': 'Orchestrator forced to run immediately!',
+            'note': 'Check telegram for progress updates'
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 def run_orchestrator():
     """Run orchestrator in background"""
     global orchestrator_instance
