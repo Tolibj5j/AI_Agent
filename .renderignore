@@ -1,0 +1,14 @@
+# Don't deploy these to Render
+*.md
+!README.md
+!RENDER_DEPLOY.md
+venv/
+tests/
+.git/
+*.bat
+*.py[cod]
+__pycache__/
+.env.example
+test_*.py
+RUN_FULL_TEST.py
+TEST_*.py

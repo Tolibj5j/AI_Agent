@@ -7,7 +7,7 @@ google-auth-httplib2>=0.1.0
 google-api-python-client>=2.0.0
 
 # Web server (for Render)
-flask>=3.0.0
+flask>=3.0.0,<4.0.0
 waitress>=3.0.0
 
 # Video processing
