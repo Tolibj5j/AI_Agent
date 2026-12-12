@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: youtube-ai-agent
+    env: python
+    region: oregon
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: AUDIENCE
+        value: kids
+      - key: PUBLISH_TIME_UTC
+        value: "15:00"
+      - key: BUFFER_TARGET_DAYS
+        value: "3"
+      - key: MAX_DAILY_COST
+        value: "5.0"
+      - key: MAX_MONTHLY_COST
+        value: "100.0"
+      - key: MAX_COST_PER_VIDEO
+        value: "2.0"
+      - key: MAX_ATTEMPTS
+        value: "3"
+      - key: QC_PASS_SCORE
+        value: "80"
+      - key: TIMEZONE_DISPLAY
+        value: Asia/Tashkent
+    healthCheckPath: /health
