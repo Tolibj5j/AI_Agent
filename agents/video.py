@@ -10,9 +10,15 @@ import yaml
 
 from core import retry_with_backoff, RetryConfig
 
-# FFmpeg binary paths (use local binaries if available)
-FFMPEG_BIN = '/projects/sandbox/AI_Agent/ffmpeg' if os.path.exists('/projects/sandbox/AI_Agent/ffmpeg') else 'ffmpeg'
-FFPROBE_BIN = '/projects/sandbox/AI_Agent/ffprobe' if os.path.exists('/projects/sandbox/AI_Agent/ffprobe') else 'ffprobe'
+# FFmpeg binary paths - Auto-detect from imageio-ffmpeg
+try:
+    from imageio_ffmpeg import get_ffmpeg_exe
+    FFMPEG_BIN = get_ffmpeg_exe()  # Automatically finds FFmpeg binary
+    FFPROBE_BIN = FFMPEG_BIN.replace('ffmpeg', 'ffprobe')
+except ImportError:
+    # Fallback to local binaries or system PATH
+    FFMPEG_BIN = '/projects/sandbox/AI_Agent/ffmpeg' if os.path.exists('/projects/sandbox/AI_Agent/ffmpeg') else 'ffmpeg'
+    FFPROBE_BIN = '/projects/sandbox/AI_Agent/ffprobe' if os.path.exists('/projects/sandbox/AI_Agent/ffprobe') else 'ffprobe'
 
 
 class VideoAgent:

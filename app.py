@@ -1,8 +1,8 @@
 """
 Flask app for Render.com deployment
-Runs orchestrator in background and provides health check endpoint
+Runs orchestrator in background and provides health check endpoint + Web Dashboard
 """
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 import threading
 import time
 import os
@@ -25,12 +25,88 @@ def health():
 
 @app.route('/')
 def index():
-    """Root endpoint"""
-    return jsonify({
-        'message': 'YouTube AI Agent is running!',
-        'health_check': '/health',
-        'status': 'active'
-    }), 200
+    """Web Dashboard - Real-time monitoring"""
+    try:
+        from core.db import Database
+        db = Database('db/agent.db')
+        conn = db.connect()
+        
+        # Get orchestrator status
+        orchestrator_status = "ishlayapti" if orchestrator_thread and orchestrator_thread.is_alive() else "to'xtatildi"
+        
+        # Get last run time
+        last_event = conn.execute('''
+            SELECT created_at FROM logs
+            WHERE agent = 'orchestrator'
+            ORDER BY created_at DESC
+            LIMIT 1
+        ''').fetchone()
+        last_run = last_event['created_at'] if last_event else "Hali ishlamagan"
+        
+        # Get all videos
+        videos = conn.execute('''
+            SELECT id, title, status, format, created_at
+            FROM videos
+            ORDER BY created_at DESC
+            LIMIT 20
+        ''').fetchall()
+        
+        # Count by format
+        short_count = sum(1 for v in videos if v['format'] == 'short')
+        long_count = sum(1 for v in videos if v['format'] == 'long')
+        completed_videos = len(videos)
+        progress = int((completed_videos / 28) * 100) if completed_videos > 0 else 0
+        
+        # Get API usage stats (approximate)
+        gemini_calls = completed_videos * 15  # ~15 calls per video
+        tts_chars = completed_videos * 1000  # ~1K chars per video
+        
+        # Format videos for display
+        video_list = []
+        for v in videos:
+            status_class = 'completed' if v['status'] == 'completed' else 'processing' if v['status'] == 'processing' else 'failed'
+            status_uz = 'Tayyor' if v['status'] == 'completed' else 'Jarayonda' if v['status'] == 'processing' else 'Xato'
+            
+            video_list.append({
+                'title': v['title'],
+                'status': status_uz,
+                'status_class': status_class,
+                'emoji': '🎬' if v['format'] == 'short' else '🎥',
+                'created_at': v['created_at']
+            })
+        
+        # Agent statuses
+        agents = [
+            {'name': 'TopicAgent', 'status': 'Tayyor'},
+            {'name': 'ScriptAgent', 'status': 'Tayyor'},
+            {'name': 'CharacterAgent', 'status': 'Tayyor'},
+            {'name': 'VoiceAgent', 'status': 'Tayyor'},
+            {'name': 'VideoAgent', 'status': 'FFmpeg kerak'},
+            {'name': 'QualityAgent', 'status': 'Tayyor'},
+            {'name': 'YouTubeAgent', 'status': 'OAuth kerak'},
+            {'name': 'AnalyticsAgent', 'status': 'Tayyor'},
+        ]
+        
+        return render_template('dashboard.html',
+            orchestrator_status=orchestrator_status,
+            last_run=last_run,
+            agents=agents,
+            progress=progress,
+            completed_videos=completed_videos,
+            short_count=short_count,
+            long_count=long_count,
+            gemini_calls=gemini_calls,
+            tts_chars=tts_chars,
+            videos=video_list
+        )
+    except Exception as e:
+        # Fallback if dashboard fails
+        return jsonify({
+            'message': 'YouTube AI Agent is running!',
+            'health_check': '/health',
+            'status': 'active',
+            'error': str(e)
+        }), 200
 
 @app.route('/status')
 def status():

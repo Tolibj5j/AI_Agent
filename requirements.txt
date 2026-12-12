@@ -12,6 +12,7 @@ waitress>=3.0.0
 
 # Video processing
 ffmpeg-python>=0.2.0
+imageio-ffmpeg>=0.4.9
 
 # Utilities
 pyyaml>=6.0
