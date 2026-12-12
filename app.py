@@ -29,27 +29,44 @@ def index():
     try:
         from core.db import Database
         db = Database('db/agent.db')
-        conn = db.connect()
+        
+        # Initialize database if needed
+        try:
+            conn = db.connect()
+            # Test if tables exist
+            conn.execute('SELECT 1 FROM logs LIMIT 1')
+        except Exception as e:
+            # Database not initialized, create tables
+            print(f"⚠️  Database not initialized: {e}")
+            print("🔧 Initializing database...")
+            db.initialize()
+            conn = db.connect()
         
         # Get orchestrator status
         orchestrator_status = "ishlayapti" if orchestrator_thread and orchestrator_thread.is_alive() else "to'xtatildi"
         
         # Get last run time
-        last_event = conn.execute('''
-            SELECT created_at FROM logs
-            WHERE agent = 'orchestrator'
-            ORDER BY created_at DESC
-            LIMIT 1
-        ''').fetchone()
-        last_run = last_event['created_at'] if last_event else "Hali ishlamagan"
+        try:
+            last_event = conn.execute('''
+                SELECT created_at FROM logs
+                WHERE agent = 'orchestrator'
+                ORDER BY created_at DESC
+                LIMIT 1
+            ''').fetchone()
+            last_run = last_event['created_at'] if last_event else "Hali ishlamagan"
+        except:
+            last_run = "Hali ishlamagan"
         
         # Get all videos
-        videos = conn.execute('''
-            SELECT id, title, status, format, created_at
-            FROM videos
-            ORDER BY created_at DESC
-            LIMIT 20
-        ''').fetchall()
+        try:
+            videos = conn.execute('''
+                SELECT id, title, status, format, created_at
+                FROM videos
+                ORDER BY created_at DESC
+                LIMIT 20
+            ''').fetchall()
+        except:
+            videos = []
         
         # Count by format
         short_count = sum(1 for v in videos if v['format'] == 'short')
@@ -152,8 +169,10 @@ def run_orchestrator():
         with open('config.yaml', 'r') as f:
             config = yaml.safe_load(f)
         
-        # Initialize
+        # Initialize database (force create tables)
         db = Database('db/agent.db')
+        print("✅ Database initialized")
+        
         budget_guard = BudgetGuard(db, config)
         notifier = TelegramNotifier(db)
         
