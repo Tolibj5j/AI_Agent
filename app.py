@@ -47,16 +47,23 @@ def index():
         except:
             last_run = "Hali ishlamagan"
         
-        # Get all videos
+        # Get all videos with their current status
         try:
             videos = conn.execute('''
-                SELECT id, title, status, format, created_at
+                SELECT id, title, status, format, created_at, updated_at
                 FROM videos
-                ORDER BY created_at DESC
+                ORDER BY updated_at DESC
                 LIMIT 20
             ''').fetchall()
         except:
             videos = []
+        
+        # Find currently processing video
+        current_video = None
+        for v in videos:
+            if v['status'] not in ['PUBLISHED', 'FAILED', 'PLANNED']:
+                current_video = v
+                break
         
         # Count by format
         short_count = sum(1 for v in videos if v['format'] == 'short')
@@ -82,17 +89,38 @@ def index():
                 'created_at': v['created_at']
             })
         
-        # Agent statuses
-        agents = [
-            {'name': 'TopicAgent', 'status': 'Tayyor'},
-            {'name': 'ScriptAgent', 'status': 'Tayyor'},
-            {'name': 'CharacterAgent', 'status': 'Tayyor'},
-            {'name': 'VoiceAgent', 'status': 'Tayyor'},
-            {'name': 'VideoAgent', 'status': 'FFmpeg kerak'},
-            {'name': 'QualityAgent', 'status': 'Tayyor'},
-            {'name': 'YouTubeAgent', 'status': 'OAuth kerak'},
-            {'name': 'AnalyticsAgent', 'status': 'Tayyor'},
-        ]
+        # Agent statuses - dynamically based on current work
+        agents = []
+        
+        # Map status to active agent
+        status_to_agent = {
+            'PLANNED': 'TopicAgent',
+            'TOPIC_OK': 'ScriptAgent',
+            'SCRIPT_OK': 'CharacterAgent',
+            'IMAGES_OK': 'VoiceAgent',
+            'VOICE_OK': 'VideoAgent',
+            'VIDEO_OK': 'QualityAgent',
+            'QC_PASSED': 'YouTubeAgent',
+        }
+        
+        active_agent = status_to_agent.get(current_video['status']) if current_video else None
+        
+        for agent_name in ['TopicAgent', 'ScriptAgent', 'CharacterAgent', 'VoiceAgent', 'VideoAgent', 'QualityAgent', 'YouTubeAgent', 'AnalyticsAgent']:
+            if agent_name == active_agent:
+                status = f"🔄 Ishlayapti (Video #{current_video['id']})"
+            elif agent_name == 'VideoAgent':
+                # Check if FFmpeg available
+                from pathlib import Path
+                if Path('bin/ffmpeg').exists():
+                    status = 'Tayyor (FFmpeg ✅)'
+                else:
+                    status = 'FFmpeg kerak ⚠️'
+            elif agent_name == 'YouTubeAgent':
+                status = 'OAuth kerak ⚠️'
+            else:
+                status = 'Tayyor'
+            
+            agents.append({'name': agent_name, 'status': status})
         
         return render_template('dashboard.html',
             orchestrator_status=orchestrator_status,

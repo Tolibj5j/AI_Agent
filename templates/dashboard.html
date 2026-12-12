@@ -222,6 +222,18 @@
             background: #f8fafc;
             border-radius: 8px;
             border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .agent-item.active {
+            background: #dcfce7;
+            border-left-color: #22c55e;
+            animation: pulse-border 2s infinite;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% { border-left-width: 4px; }
+            50% { border-left-width: 8px; }
         }
         
         .agent-name {
@@ -263,7 +275,7 @@
                 <h2>⚙️ Aktiv Agentlar</h2>
                 <div class="agent-list">
                     {% for agent in agents %}
-                    <div class="agent-item">
+                    <div class="agent-item {{ 'active' if 'Ishlayapti' in agent.status else '' }}">
                         <span class="agent-name">{{ agent.name }}</span>
                         <span class="agent-status">{{ agent.status }}</span>
                     </div>

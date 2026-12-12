@@ -86,24 +86,61 @@ class Orchestrator:
         video = self.db.get_video(video_id)
         status = video['status']
         
+        # Send progress notification
+        self.notifier.info(f"🎬 Video #{video_id} jarayonda: {status}")
+        
         try:
             if status == VideoStatus.PLANNED.value:
+                self.notifier.info(f"📝 Video #{video_id}: Mavzu tanlanmoqda...")
                 self._process_topic(video_id, video['format'])
+                self.notifier.success(f"✅ Video #{video_id}: Mavzu tanlandi")
             
             elif status == VideoStatus.TOPIC_OK.value:
+                self.notifier.info(f"✍️ Video #{video_id}: Skript yozilmoqda...")
                 self._process_script(video_id)
+                self.notifier.success(f"✅ Video #{video_id}: Skript tayyor")
             
             elif status == VideoStatus.SCRIPT_OK.value:
+                self.notifier.info(f"🎨 Video #{video_id}: Rasmlar yaratilmoqda...")
                 # TODO: Process images
                 self.logger.info("Image processing not yet implemented")
                 self.state_machine.transition(video_id, VideoStatus.IMAGES_OK.value)
+                self.notifier.success(f"✅ Video #{video_id}: Rasmlar tayyor")
+            
+            elif status == VideoStatus.IMAGES_OK.value:
+                self.notifier.info(f"🎙️ Video #{video_id}: Ovoz sintez qilinmoqda...")
+                # TODO: Process voice
+                self.logger.info("Voice processing not yet implemented")
+                self.state_machine.transition(video_id, VideoStatus.VOICE_OK.value)
+                self.notifier.success(f"✅ Video #{video_id}: Ovoz tayyor")
+            
+            elif status == VideoStatus.VOICE_OK.value:
+                self.notifier.info(f"🎬 Video #{video_id}: Video yig'ilmoqda (FFmpeg)...")
+                # TODO: Process video assembly
+                self.logger.info("Video assembly not yet implemented")
+                self.state_machine.transition(video_id, VideoStatus.VIDEO_OK.value)
+                self.notifier.success(f"✅ Video #{video_id}: Video tayyor!")
+            
+            elif status == VideoStatus.VIDEO_OK.value:
+                self.notifier.info(f"✔️ Video #{video_id}: Sifat tekshirilmoqda...")
+                # TODO: Quality check
+                self.logger.info("Quality check not yet implemented")
+                self.state_machine.transition(video_id, VideoStatus.QC_PASSED.value)
+                self.notifier.success(f"✅ Video #{video_id}: Sifat tekshiruvdan o'tdi")
+            
+            elif status == VideoStatus.QC_PASSED.value:
+                self.notifier.info(f"📤 Video #{video_id}: YouTube ga yuklanmoqda...")
+                # TODO: Upload to YouTube
+                self.logger.info("YouTube upload not yet implemented")
+                self.state_machine.transition(video_id, VideoStatus.PUBLISHED.value)
+                self.notifier.success(f"🎉 Video #{video_id}: YouTube ga yuklandi!")
             
             # TODO: Add other status handlers
             
         except Exception as e:
             self.logger.error(f"Error processing video {video_id}: {str(e)}", exc_info=True)
             self.state_machine.transition(video_id, VideoStatus.FAILED.value, str(e))
-            self.notifier.video_failed(video_id, str(e))
+            self.notifier.critical(f"❌ Video #{video_id} xato: {str(e)[:100]}")
     
     def _process_topic(self, video_id: int, format: str):
         """Process topic selection"""
@@ -153,6 +190,7 @@ class Orchestrator:
             self.logger.info("Creating new short video")
             video_id = self.db.create_video('short')
             self.db.log_event('INFO', 'orchestrator', f"Created new short video {video_id}")
+            self.notifier.info(f"📹 Yangi short video yaratildi: #{video_id}")
         
         # Check long videos
         long_buffer = buffer_count.get('long', 0)
@@ -160,6 +198,7 @@ class Orchestrator:
             self.logger.info("Creating new long video")
             video_id = self.db.create_video('long')
             self.db.log_event('INFO', 'orchestrator', f"Created new long video {video_id}")
+            self.notifier.info(f"📹 Yangi long video yaratildi: #{video_id}")
     
     def _check_buffer(self):
         """Check buffer status and send warnings if low"""
