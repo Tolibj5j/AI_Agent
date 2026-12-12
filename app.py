@@ -152,47 +152,67 @@ def run_orchestrator():
     global orchestrator
     print("🔧 Orchestrator thread started")
     try:
+        # Test imports first
+        print("📦 Testing imports...")
         from core.db import Database
         from core.budget import BudgetGuard
         from core.notifier import TelegramNotifier
         import yaml
+        print("✅ All imports successful")
         
+        # Test config loading
         print("📂 Loading config...")
-        # Load config
         with open('config.yaml', 'r') as f:
             config = yaml.safe_load(f)
+        print(f"✅ Config loaded: {list(config.keys())}")
         
-        print("💾 Initializing database...")
-        # Initialize database
+        # Test database
+        print("💾 Testing database...")
         db = Database('db/agent.db')
         print("✅ Database initialized")
         
-        print("📱 Initializing Telegram notifier...")
+        # Test notifier
+        print("📱 Testing Telegram notifier...")
         notifier = TelegramNotifier(db)
+        print("✅ Notifier initialized")
         
+        # Send test message BEFORE creating orchestrator
+        print("📨 Sending test notification...")
+        try:
+            notifier.send_info("🧪 Test: Orchestrator ishga tushmoqda...")
+            print("✅ Test notification sent")
+        except Exception as e:
+            print(f"❌ Notification failed: {e}")
+        
+        # Now create orchestrator
         print("🤖 Creating orchestrator...")
-        orchestrator = Orchestrator('config.yaml')  # Only needs config path
+        from orchestrator import Orchestrator
+        orchestrator = Orchestrator('config.yaml')
+        print("✅ Orchestrator created")
         
+        # Send real startup notification
         print("📨 Sending startup notification...")
-        # Send startup notification
-        notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
+        orchestrator.notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
+        print("✅ Startup notification sent")
         
-        print("♻️  Starting orchestrator loop...")
         # Run forever (every 30 seconds)
+        print("♻️  Starting orchestrator loop (30s interval)...")
         orchestrator.run_forever(interval=30)
+        
     except Exception as e:
-        print(f"❌ Orchestrator error: {e}")
+        print(f"❌ Orchestrator FATAL error: {e}")
         import traceback
         traceback.print_exc()
+        
         # Try to send error notification
         try:
             from core.notifier import TelegramNotifier
             from core.db import Database
             db = Database('db/agent.db')
             notifier = TelegramNotifier(db)
-            notifier.send_critical(f"❌ Orchestrator to'xtadi: {e}")
-        except:
-            pass
+            notifier.send_critical(f"❌ Orchestrator crash: {e}")
+        except Exception as e2:
+            print(f"❌ Could not send error notification: {e2}")
 
 if __name__ == '__main__':
     print("=" * 50)
