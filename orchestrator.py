@@ -116,17 +116,34 @@ class Orchestrator:
             
             elif status == VideoStatus.VOICE_OK.value:
                 self.notifier.info(f"🎬 Video #{video_id}: Video yig'ilmoqda (FFmpeg)...")
-                # TODO: Process video assembly
-                self.logger.info("Video assembly not yet implemented")
+                
+                # Check if FFmpeg is available
+                from pathlib import Path
+                ffmpeg_path = Path('bin/ffmpeg')
+                
+                if not ffmpeg_path.exists():
+                    # FFmpeg not found - mark as failed
+                    error_msg = "FFmpeg topilmadi! Video yaratilmadi. install_ffmpeg.sh ishlamagan."
+                    self.logger.error(f"Video {video_id}: {error_msg}")
+                    self.state_machine.transition(video_id, VideoStatus.FAILED.value, error_msg)
+                    self.notifier.critical(f"❌ Video #{video_id}: {error_msg}")
+                    return
+                
+                # TODO: Process video assembly with FFmpeg
+                self.logger.warning(f"Video assembly not yet implemented - skipping for now")
+                self.notifier.warning(f"⚠️ Video #{video_id}: VideoAgent hali to'liq ishlamaydi - skipping")
+                
+                # For now, skip to QC (temporary)
                 self.state_machine.transition(video_id, VideoStatus.VIDEO_OK.value)
-                self.notifier.success(f"✅ Video #{video_id}: Video tayyor!")
             
             elif status == VideoStatus.VIDEO_OK.value:
                 self.notifier.info(f"✔️ Video #{video_id}: Sifat tekshirilmoqda...")
+                
                 # TODO: Quality check
-                self.logger.info("Quality check not yet implemented")
+                self.logger.warning("Quality check not yet implemented - auto-passing")
+                self.notifier.warning(f"⚠️ Video #{video_id}: QualityAgent hali to'liq ishlamaydi - auto-pass")
+                
                 self.state_machine.transition(video_id, VideoStatus.QC_PASSED.value)
-                self.notifier.success(f"✅ Video #{video_id}: Sifat tekshiruvdan o'tdi")
             
             elif status == VideoStatus.QC_PASSED.value:
                 self.notifier.info(f"📤 Video #{video_id}: YouTube ga yuklanmoqda...")
