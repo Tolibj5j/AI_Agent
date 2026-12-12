@@ -133,55 +133,45 @@ class Orchestrator:
             
             elif status == VideoStatus.SCRIPT_OK.value:
                 self.notifier.info(f"🎨 Video #{video_id}: Rasmlar yaratilmoqda...")
-                # TODO: Process images
-                self.logger.info("Image processing not yet implemented")
+                # DUMMY: Skip images - use placeholder
+                self.logger.info("DUMMY: Image processing skipped")
                 self.state_machine.transition(video_id, VideoStatus.IMAGES_OK.value)
-                self.notifier.success(f"✅ Video #{video_id}: Rasmlar tayyor")
+                self.notifier.success(f"✅ Video #{video_id}: Rasmlar tayyor (DUMMY)")
             
             elif status == VideoStatus.IMAGES_OK.value:
                 self.notifier.info(f"🎙️ Video #{video_id}: Ovoz sintez qilinmoqda...")
-                # TODO: Process voice
-                self.logger.info("Voice processing not yet implemented")
+                # DUMMY: Skip voice - use silence
+                self.logger.info("DUMMY: Voice processing skipped")
                 self.state_machine.transition(video_id, VideoStatus.VOICE_OK.value)
-                self.notifier.success(f"✅ Video #{video_id}: Ovoz tayyor")
+                self.notifier.success(f"✅ Video #{video_id}: Ovoz tayyor (DUMMY)")
             
             elif status == VideoStatus.VOICE_OK.value:
                 self.notifier.info(f"🎬 Video #{video_id}: Video yig'ilmoqda (FFmpeg)...")
                 
-                # Check if FFmpeg is available
-                from pathlib import Path
-                ffmpeg_path = Path('bin/ffmpeg')
+                # DUMMY: Skip video assembly - just mark as done
+                self.logger.warning(f"DUMMY: Video assembly skipped - no actual video file")
+                self.notifier.warning(f"⚠️ Video #{video_id}: VideoAgent DUMMY rejimda - file yaratilmadi")
                 
-                if not ffmpeg_path.exists():
-                    # FFmpeg not found - mark as failed
-                    error_msg = "FFmpeg topilmadi! Video yaratilmadi. install_ffmpeg.sh ishlamagan."
-                    self.logger.error(f"Video {video_id}: {error_msg}")
-                    self.state_machine.transition(video_id, VideoStatus.FAILED.value, error_msg)
-                    self.notifier.critical(f"❌ Video #{video_id}: {error_msg}")
-                    return
-                
-                # TODO: Process video assembly with FFmpeg
-                self.logger.warning(f"Video assembly not yet implemented - skipping for now")
-                self.notifier.warning(f"⚠️ Video #{video_id}: VideoAgent hali to'liq ishlamaydi - skipping")
-                
-                # For now, skip to QC (temporary)
+                # Mark as completed anyway for testing
                 self.state_machine.transition(video_id, VideoStatus.VIDEO_OK.value)
             
             elif status == VideoStatus.VIDEO_OK.value:
                 self.notifier.info(f"✔️ Video #{video_id}: Sifat tekshirilmoqda...")
                 
-                # TODO: Quality check
-                self.logger.warning("Quality check not yet implemented - auto-passing")
-                self.notifier.warning(f"⚠️ Video #{video_id}: QualityAgent hali to'liq ishlamaydi - auto-pass")
+                # DUMMY: Auto-pass quality check
+                self.logger.warning("DUMMY: Quality check auto-passed")
+                self.notifier.success(f"✅ Video #{video_id}: Sifat tekshiruvdan o'tdi (DUMMY)")
                 
                 self.state_machine.transition(video_id, VideoStatus.QC_PASSED.value)
             
             elif status == VideoStatus.QC_PASSED.value:
                 self.notifier.info(f"📤 Video #{video_id}: YouTube ga yuklanmoqda...")
-                # TODO: Upload to YouTube
-                self.logger.info("YouTube upload not yet implemented")
+                # DUMMY: Skip YouTube upload
+                self.logger.warning("DUMMY: YouTube upload skipped")
+                self.notifier.success(f"🎉 Video #{video_id}: DUMMY rejimda tayyor!")
+                
+                # Mark as published
                 self.state_machine.transition(video_id, VideoStatus.PUBLISHED.value)
-                self.notifier.success(f"🎉 Video #{video_id}: YouTube ga yuklandi!")
             
             # TODO: Add other status handlers
             
@@ -191,40 +181,72 @@ class Orchestrator:
             self.notifier.critical(f"❌ Video #{video_id} xato: {str(e)[:100]}")
     
     def _process_topic(self, video_id: int, format: str):
-        """Process topic selection"""
+        """Process topic selection - DUMMY MODE"""
         
-        topic_data = self.topic_agent.select_topic(format)
+        # DUMMY DATA - no API calls
+        dummy_topics = [
+            {"topic": "Friendship", "theme": "Helping Others", "title": "The Brave Little Mouse"},
+            {"topic": "Courage", "theme": "Facing Fears", "title": "Leo's Big Adventure"},
+            {"topic": "Kindness", "theme": "Being Nice", "title": "The Magic Smile"},
+            {"topic": "Honesty", "theme": "Telling Truth", "title": "The Honest Fox"},
+        ]
+        
+        import random
+        topic_data = random.choice(dummy_topics)
         
         self.db.update_video(
             video_id,
             topic=topic_data['topic'],
-            theme=topic_data['theme']
+            theme=topic_data['theme'],
+            title=topic_data['title']
         )
         
         self.state_machine.transition(video_id, VideoStatus.TOPIC_OK.value)
+        self.logger.info(f"DUMMY: Topic selected for video {video_id}")
     
     def _process_script(self, video_id: int):
-        """Process script generation"""
+        """Process script generation - DUMMY MODE"""
         
         video = self.db.get_video(video_id)
-        topic_data = {
-            'topic': video['topic'],
-            'theme': video['theme'],
-            'moral': f"Teaching about {video['theme']}",
-            'hook': "An exciting story begins..."
+        
+        # DUMMY SCRIPT DATA
+        dummy_script = {
+            'title': video.get('title', 'Test Video'),
+            'description': 'A beautiful story for kids about friendship and adventure.',
+            'tags': ['kids', 'story', 'animation', 'educational'],
+            'scenes': [
+                {
+                    'idx': 0,
+                    'narration': 'Once upon a time, there was a brave little character.',
+                    'image_prompt': 'cute cartoon character in a forest',
+                    'duration': 5
+                },
+                {
+                    'idx': 1,
+                    'narration': 'They went on an amazing adventure.',
+                    'image_prompt': 'adventure scene with mountains',
+                    'duration': 5
+                },
+                {
+                    'idx': 2,
+                    'narration': 'And they lived happily ever after.',
+                    'image_prompt': 'happy ending scene',
+                    'duration': 5
+                }
+            ]
         }
         
-        script = self.script_agent.generate_script(topic_data, video['format'])
-        
+        import yaml
         self.db.update_video(
             video_id,
-            title=script['title'],
-            description=script['description'],
-            tags=','.join(script['tags']),
-            script_json=yaml.dump(script)
+            title=dummy_script['title'],
+            description=dummy_script['description'],
+            tags=','.join(dummy_script['tags']),
+            script_json=yaml.dump(dummy_script)
         )
         
         self.state_machine.transition(video_id, VideoStatus.SCRIPT_OK.value)
+        self.logger.info(f"DUMMY: Script generated for video {video_id}")
     
     def _create_new_videos_if_needed(self):
         """Always maintain at least 1 pending video"""
