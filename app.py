@@ -204,30 +204,44 @@ def run_orchestrator():
         
         # Now create orchestrator
         print("🤖 Creating orchestrator...")
-        from orchestrator import Orchestrator
         
+        # Try minimal orchestrator first
         try:
-            orchestrator_instance = Orchestrator('config.yaml')
-            print("✅ Orchestrator created successfully")
-        except Exception as orch_error:
-            print(f"❌ FAILED to create Orchestrator: {orch_error}")
-            import traceback
-            traceback.print_exc()
-            
-            # Fallback to simple loop without orchestrator
-            print("🔄 Falling back to simple heartbeat loop...")
-            notifier.send_critical(f"❌ Orchestrator yaratilmadi: {orch_error}")
-            
-            # Simple heartbeat loop
-            while True:
-                try:
-                    db.log_event('INFO', 'heartbeat', 'Simple loop running')
-                    notifier.send_info("💓 Heartbeat: System ishlayapti")
-                    time.sleep(300)  # 5 minutes
-                except Exception as hb_error:
-                    print(f"❌ Heartbeat error: {hb_error}")
-                    time.sleep(60)
-            return
+            print("🧪 Trying MinimalOrchestrator...")
+            from orchestrator_minimal import MinimalOrchestrator
+            orchestrator_instance = MinimalOrchestrator()
+            print("✅ MinimalOrchestrator created successfully")
+            use_minimal = True
+        except Exception as min_error:
+            print(f"❌ MinimalOrchestrator failed: {min_error}")
+            use_minimal = False
+        
+        # If minimal works, try full orchestrator
+        if not use_minimal:
+            try:
+                print("🤖 Trying full Orchestrator...")
+                from orchestrator import Orchestrator
+                orchestrator_instance = Orchestrator('config.yaml')
+                print("✅ Full Orchestrator created successfully")
+            except Exception as orch_error:
+                print(f"❌ FAILED to create Orchestrator: {orch_error}")
+                import traceback
+                traceback.print_exc()
+                
+                # Fallback to simple loop without orchestrator
+                print("🔄 Falling back to simple heartbeat loop...")
+                notifier.send_critical(f"❌ Orchestrator yaratilmadi: {orch_error}")
+                
+                # Simple heartbeat loop
+                while True:
+                    try:
+                        db.log_event('INFO', 'heartbeat', 'Simple loop running')
+                        notifier.send_info("💓 Heartbeat: System ishlayapti")
+                        time.sleep(300)  # 5 minutes
+                    except Exception as hb_error:
+                        print(f"❌ Heartbeat error: {hb_error}")
+                        time.sleep(60)
+                return
         
         # Send real startup notification
         print("📨 Sending startup notification...")
