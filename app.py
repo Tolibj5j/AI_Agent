@@ -214,9 +214,42 @@ def run_orchestrator():
         orchestrator.notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
         print("✅ Startup notification sent")
         
-        # Run forever (every 30 seconds)
+        # Run forever with auto-restart
         print("♻️  Starting orchestrator loop (30s interval)...")
-        orchestrator.run_forever(interval=30)
+        retry_count = 0
+        max_retries = 10
+        
+        while retry_count < max_retries:
+            try:
+                orchestrator.run_forever(interval=30)
+                # If run_forever exits normally, break
+                break
+            except KeyboardInterrupt:
+                print("🛑 Keyboard interrupt, shutting down...")
+                break
+            except Exception as loop_error:
+                retry_count += 1
+                print(f"❌ Orchestrator loop crashed (attempt {retry_count}/{max_retries}): {loop_error}")
+                import traceback
+                traceback.print_exc()
+                
+                # Notify about crash
+                try:
+                    orchestrator.notifier.send_critical(f"❌ Orchestrator crash #{retry_count}: {loop_error}")
+                except:
+                    pass
+                
+                # Wait before retry
+                import time
+                time.sleep(10)
+                
+                if retry_count >= max_retries:
+                    print("❌ Max retries reached, giving up")
+                    break
+                
+                print(f"🔄 Restarting orchestrator... (attempt {retry_count + 1})")
+        
+        print("🛑 Orchestrator thread exiting")
         
     except Exception as e:
         print(f"❌ Orchestrator FATAL error: {e}")
@@ -240,7 +273,7 @@ if __name__ == '__main__':
     
     # Start orchestrator in background thread (NOT daemon - should run independently)
     print("📌 Starting orchestrator thread...")
-    orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False)
+    orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False, name="OrchestratorThread")
     orchestrator_thread.start()
     
     # Give orchestrator time to initialize
@@ -248,9 +281,25 @@ if __name__ == '__main__':
     time.sleep(5)
     
     if orchestrator_thread.is_alive():
-        print(f"✅ Orchestrator thread is ALIVE")
+        print(f"✅ Orchestrator thread is ALIVE (ID: {orchestrator_thread.ident})")
     else:
-        print(f"❌ Orchestrator thread is DEAD")
+        print(f"❌ Orchestrator thread is DEAD - crashed during startup!")
+    
+    # Monitor thread periodically
+    def monitor_thread():
+        """Monitor orchestrator thread and restart if needed"""
+        global orchestrator_thread
+        while True:
+            time.sleep(60)  # Check every minute
+            if not orchestrator_thread.is_alive():
+                print("⚠️  Orchestrator thread died! Restarting...")
+                orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False, name="OrchestratorThread")
+                orchestrator_thread.start()
+    
+    # Start monitor in background
+    monitor_thread_obj = threading.Thread(target=monitor_thread, daemon=True, name="MonitorThread")
+    monitor_thread_obj.start()
+    print("✅ Thread monitor started")
     
     # Start Flask app with production settings
     port = int(os.environ.get('PORT', 10000))
