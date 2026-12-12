@@ -150,32 +150,43 @@ def status():
 def run_orchestrator():
     """Run orchestrator in background"""
     global orchestrator
+    print("🔧 Orchestrator thread started")
     try:
         from core.db import Database
         from core.budget import BudgetGuard
         from core.notifier import TelegramNotifier
         import yaml
         
+        print("📂 Loading config...")
         # Load config
         with open('config.yaml', 'r') as f:
             config = yaml.safe_load(f)
         
+        print("💾 Initializing database...")
         # Initialize database (force create tables)
         db = Database('db/agent.db')
         print("✅ Database initialized")
         
+        print("🛡️ Initializing budget guard...")
         budget_guard = BudgetGuard(db, config)
+        
+        print("📱 Initializing Telegram notifier...")
         notifier = TelegramNotifier(db)
         
+        print("🤖 Creating orchestrator...")
         orchestrator = Orchestrator(db, config, budget_guard, notifier)
         
+        print("📨 Sending startup notification...")
         # Send startup notification
         notifier.send_info("🚀 Orchestrator ishga tushdi! (Render.com)")
         
+        print("♻️  Starting orchestrator loop...")
         # Run forever
         orchestrator.run()
     except Exception as e:
-        print(f"Orchestrator error: {e}")
+        print(f"❌ Orchestrator error: {e}")
+        import traceback
+        traceback.print_exc()
         # Try to send error notification
         try:
             from core.notifier import TelegramNotifier
@@ -187,9 +198,18 @@ def run_orchestrator():
             pass
 
 if __name__ == '__main__':
+    print("=" * 50)
+    print("🚀 Starting YouTube AI Agent")
+    print("=" * 50)
+    
     # Start orchestrator in background thread
+    print("📌 Starting orchestrator thread...")
     orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=True)
     orchestrator_thread.start()
+    print(f"✅ Orchestrator thread started: {orchestrator_thread.is_alive()}")
+    
+    # Give orchestrator a moment to initialize
+    time.sleep(2)
     
     # Start Flask app with production settings
     port = int(os.environ.get('PORT', 10000))
