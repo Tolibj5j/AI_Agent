@@ -443,21 +443,14 @@ if __name__ == '__main__':
     else:
         print(f"❌ Orchestrator thread is DEAD - crashed during startup!")
     
-    # Monitor thread periodically
+    # Monitor thread - DISABLED
     def monitor_thread():
-        """Monitor orchestrator thread and restart if needed"""
-        global orchestrator_thread
+        """DISABLED - No monitoring"""
         while True:
-            time.sleep(60)  # Check every minute
-            if not orchestrator_thread.is_alive():
-                print("⚠️  Orchestrator thread died! Restarting...")
-                orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False, name="OrchestratorThread")
-                orchestrator_thread.start()
+            time.sleep(3600)  # Sleep forever
     
-    # Start monitor in background
-    monitor_thread_obj = threading.Thread(target=monitor_thread, daemon=True, name="MonitorThread")
-    monitor_thread_obj.start()
-    print("✅ Thread monitor started")
+    # DON'T start monitor
+    print("🛑 Thread monitor DISABLED")
     
     # Start Flask app with production settings
     port = int(os.environ.get('PORT', 10000))
