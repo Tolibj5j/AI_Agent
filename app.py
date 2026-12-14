@@ -252,9 +252,14 @@ def trigger_now():
         return jsonify({'error': str(e)}), 500
 
 def run_orchestrator():
-    """Run orchestrator in background"""
-    global orchestrator_instance
-    print("🔧 Orchestrator thread started")
+    """DISABLED - Orchestrator completely stopped"""
+    print("🛑 ORCHESTRATOR DISABLED - Manual control only")
+    print("🛑 Videos will NOT be processed automatically")
+    print("🛑 Use /create-video endpoint to manually create videos")
+    
+    # Sleep forever - do nothing
+    while True:
+        time.sleep(3600)  # Sleep 1 hour
     
     # Check environment variables first
     print("🔐 Checking environment variables...")
@@ -424,10 +429,10 @@ if __name__ == '__main__':
     print("🚀 Starting YouTube AI Agent")
     print("=" * 50)
     
-    # Start orchestrator in background thread (NOT daemon - should run independently)
-    print("📌 Starting orchestrator thread...")
-    orchestrator_thread = threading.Thread(target=run_orchestrator, daemon=False, name="OrchestratorThread")
-    orchestrator_thread.start()
+    # DON'T START ORCHESTRATOR - Completely disabled
+    print("🛑 ORCHESTRATOR DISABLED - Will not start")
+    print("🛑 Manual control only via /create-video endpoint")
+    orchestrator_thread = None
     
     # Give orchestrator time to initialize
     print("⏳ Waiting for orchestrator to initialize...")
