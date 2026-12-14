@@ -101,8 +101,9 @@ class Orchestrator:
                 self.logger.info(f"Processing video {video_id}")
                 self._process_video(video_id)
             else:
-                # No pending videos, create new ones if buffer is low
-                self._create_new_videos_if_needed()
+                # MANUAL MODE: Don't auto-create videos
+                # User must trigger via /create-video endpoint
+                self.logger.debug("No pending videos - waiting for manual trigger")
             
             # Daily/weekly tasks
             self._run_scheduled_tasks()
