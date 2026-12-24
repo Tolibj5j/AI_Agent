@@ -1,0 +1,19 @@
+# Environment
+.env
+*.pyc
+__pycache__/
+
+# Output files
+output/
+*.mp4
+*.mp3
+*.png
+*.jpg
+
+# System
+.DS_Store
+*.log
+
+# IDE
+.vscode/
+.idea/
