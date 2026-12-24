@@ -8,12 +8,9 @@ import sys
 from pathlib import Path
 from datetime import datetime
 import json
-import requests
-from io import BytesIO
 
 # Google APIs
 import google.generativeai as genai
-from google.cloud import texttospeech
 
 # Image/Video processing
 from PIL import Image, ImageDraw, ImageFont
@@ -188,53 +185,19 @@ Output ONLY valid JSON, no markdown formatting.
         return image_files
     
     def generate_audio(self, video_id: str, script: dict) -> list:
-        """Generate audio using Google TTS"""
+        """Generate audio using gTTS (simple, no auth needed)"""
+        
+        from gtts import gTTS
         
         audio_files = []
         
-        # Try Google Cloud TTS first
-        try:
-            client = texttospeech.TextToSpeechClient()
-            
-            for idx, scene in enumerate(script['scenes']):
-                synthesis_input = texttospeech.SynthesisInput(text=scene['text'])
-                voice = texttospeech.VoiceSelectionParams(
-                    language_code='en-US',
-                    name='en-US-Neural2-F',
-                    ssml_gender=texttospeech.SsmlVoiceGender.FEMALE
-                )
-                audio_config = texttospeech.AudioConfig(
-                    audio_encoding=texttospeech.AudioEncoding.MP3
-                )
-                
-                response = client.synthesize_speech(
-                    input=synthesis_input,
-                    voice=voice,
-                    audio_config=audio_config
-                )
-                
-                audio_path = self.output_dir / f'{video_id}_audio_{idx}.mp3'
-                with open(audio_path, 'wb') as out:
-                    out.write(response.audio_content)
-                
-                audio_files.append(str(audio_path))
-            
-            return audio_files
-            
-        except Exception as e:
-            print(f"   ⚠️  Google TTS failed: {e}")
-            print("   🔄 Trying gTTS fallback...")
-            
-            # Fallback to gTTS (free, no auth needed)
-            from gtts import gTTS
-            
-            for idx, scene in enumerate(script['scenes']):
-                tts = gTTS(text=scene['text'], lang='en', slow=False)
-                audio_path = self.output_dir / f'{video_id}_audio_{idx}.mp3'
-                tts.save(str(audio_path))
-                audio_files.append(str(audio_path))
-            
-            return audio_files
+        for idx, scene in enumerate(script['scenes']):
+            tts = gTTS(text=scene['text'], lang='en', slow=False)
+            audio_path = self.output_dir / f'{video_id}_audio_{idx}.mp3'
+            tts.save(str(audio_path))
+            audio_files.append(str(audio_path))
+        
+        return audio_files
     
     def assemble_video(self, video_id: str, script: dict, image_files: list, audio_files: list) -> str:
         """Assemble final video using MoviePy"""
